@@ -4,7 +4,7 @@ import { W, D, WALLS, OPENINGS, ROOMS } from './data.js';
 import { PLANS } from './plans.js';
 import { buildItem, mat } from './build.js';
 import { drawNotes } from './notes.js';
-import { initElectric, updateLight, electricUI, pickPoint, info, pointInfo, tip, lite } from './electric.js';
+import { initElectric, updateLight, electricUI, pickPoint, info, pointInfo, tip, lite, airOn, stepAir } from './electric.js';
 import { PAL, PALS, setPal, tint } from './palettes.js';
 
 const $ = i => document.getElementById(i), all = s => [...document.querySelectorAll(s)];
@@ -146,7 +146,7 @@ function draw() {
   const c = cam(); if (view === 'walk') walk.rotation.set(pitch, yaw, 0); renderer.render(scene, c);
   for (const o of lab) { v3.copy(o.p).project(c); o.e.style.transform = `translate(${(v3.x + 1) / 2 * sw}px,${(1 - v3.y) / 2 * sh}px) translate(${o.note ? "-100%" : "-50%"},-50%)`; o.e.style.visibility = v3.z < 1 ? '' : 'hidden'; }
 }
-renderer.setAnimationLoop(t => { const dt = Math.min(.05, (t - last) / 1e3); last = t; if (view === 'walk' && keys.size) { step(dt); dirty = true; } if (dirty) { dirty = false; draw(); } });
+renderer.setAnimationLoop(t => { const dt = Math.min(.05, (t - last) / 1e3); last = t; if (view === 'walk' && keys.size) { step(dt); dirty = true; } if (airOn()) { stepAir(t); dirty = true; } if (dirty) { dirty = false; draw(); } });
 
 
 const sync = electricUI({ $, change: relight, isFull }); setPlan(S.id); size(); sync();

@@ -79,6 +79,7 @@ export function buildItem(it, cut) {
     if (H > 2250) b(A, H - 2250, S, xa, 2250, zs, c);
     const y = 1100; cyl(50, 65, 95, xa, y, 20, '#e8e3d6'); for (const i of [-18, 0, 18]) cyl(3, 3, 150, xa + i, y + 85, 20, '#b3261e', 6); for (const s of [-1, 1]) { cyl(35, 48, 150, xa + s * A * .32, y, -50, '#e8e3d6'); ball(62, xa + s * A * .32, y + 200, -50, s < 0 ? '#e9b93c' : '#d9643c'); } b(A * .42, 260, 20, xa, y, zb + 60, '#c9973a');
   }
+  else if (t === 'dlanh') { b(w, h - 60, d, 0, 60, 0, c, 30); b(w - 40, 70, d - 60, 0, 0, -20, shade(c, -.06), 16); b(w - 90, 12, 90, 0, 40, d / 2 - 50, '#c3c9ce'); b(w - 60, 26, 8, 0, 60, d / 2 - 2, shade(c, -.12)); b(46, 16, 4, w / 2 - 80, 150, d / 2 + 1, '#4fb0a5'); }
   else if (t === 'vachtv') { // vách phẳng tới trần, nan ở hai mép; kệ treo cách sàn 15 cm, đầu +x bo tròn
     const H = Math.min(h, cut), zb = -d / 2, R = d, L = w - R, x0 = -w / 2, xq = w / 2 - R, E = Math.min(330, w * .18), dk = shade(c, -.14);
     b(w, H, 20, 0, 0, zb + 10, c); for (const e of [-1, 1]) { b(8, H, 22, e * (w / 2 - E - 10), 0, zb + 11, dk); for (let i = 0; i < 6; i++) b(22, H, 14, e * (w / 2 - 25 - i * (E - 30) / 5), 0, zb + 27, dk); }

@@ -18,22 +18,34 @@ const OUT = [[2000, 8250], [7430, 6000]]; // đèn chống ẩm lô gia
 // Đèn hắt: [nhóm, x0, y0, x1, y1, độ mạnh]
 const STRIP = [['hat', 3180, 3300, 3180, 4800, .3], ['hat', 350, 2560, 1800, 2560, .3], ['hat', 3000, 5000, 3000, 5650, .35], ['hatbep', 640, 6300, 640, 7400, .55], ['dem1', 4500, 2180, 6300, 2180, .16], ['dem1', 7440, 350, 7440, 2000, .1], ['hat1', 7430, 450, 7430, 1900, .3], ['dem2', 4100, 6620, 6000, 6620, .16], ['dem2', 4220, 5000, 4220, 5600, .28]];
 // Mảng sáng trên tường: [nhóm, trục, vị trí, từ, tới, z0, z1, kiểu]
-const GLOW = [['hat1', 'x', 7776, 420, 1940, 660, 1760, 'mid', -1], ['hatbep', 'x', 256, 6190, 7690, 860, 1500, 'top', 1], ['hat', 'x', 3462, 3180, 4900, 480, 1900, 'mid', -1], ['hat', 'x', 3477, 4950, 5720, 1100, 2250, 'top', -1], ['hat', 'y', 2277, 262, 1840, 800, 2390, 'top', 1]];
+const GLOW = [['hat1', 'x', 7776, 420, 1940, 660, 1760, 'mid', -1], ['hatbep', 'x', 256, 6190, 7690, 860, 1500, 'top', 1], ['hat', 'x', 3462, 3180, 4900, 480, 1900, 'mid', -1], ['hat', 'x', 3477, 4950, 5720, 1100, 2250, 'top', -1], ['hat', 'y', 2277, 262, 1840, 800, 2240, 'top', 1]];
 // Điểm điện: [loại, x, y, z, tên]. o = ổ thường, r = đường dây riêng, c = công tắc, t = tủ điện, a = điều hòa dự kiến
 export const POINTS = [
   ['t', 2118, 850, 1700, 'Tủ điện hiện có (vị trí gần đúng)'],
   ['c', 2118, 400, 1200, 'Công tắc cửa chính: sảnh, phòng khách, nút tắt tất cả'], ['c', 2118, 1180, 1200, 'Công tắc WC1, đèn và bình nóng lạnh'], ['c', 3488, 6780, 1200, 'Công tắc bếp, phòng khách (hai chiều), lô gia 1'],
   ['c', 3950, 2122, 1200, 'Công tắc phòng ngủ 1, gắn hông tủ, hai chiều với đầu giường'], ['c', 6972, 3480, 1200, 'Công tắc lô gia 2'], ['c', 3775, 6688, 1200, 'Công tắc phòng ngủ 2 cạnh cửa mới, hai chiều với đầu giường'], ['c', 5035, 4835, 1200, 'Công tắc WC2, đèn và bình nóng lạnh'],
-  ['o', 3488, 1250, 400, 'Sảnh, cạnh tủ giày'], ['o', 265, 2760, 400, 'Đầu sofa phía tủ rượu, có USB'], ['o', 265, 5020, 400, 'Đầu sofa phía tủ lạnh, có USB'], ['o', 3455, 4040, 1100, 'Sau TV phòng khách: 4 ổ và mạng'], ['o', 3470, 5500, 1250, 'Hốc bàn thờ, nguồn đèn thờ'], ['o', 3190, 4720, 250, 'Hông kệ TV, cắm bếp lẩu khi ngồi đất'], ['o', 300, 2285, 2300, 'Nguồn đèn trong tủ rượu'],
-  ['o', 262, 6120, 1150, 'Mặt bếp cạnh tủ lạnh'], ['o', 1960, 7480, 880, 'Ổ âm mặt bàn bếp phía lô gia'], ['o', 1600, 7690, 400, 'Dưới chậu rửa: lọc nước, máy rửa bát'],
-  ['o', 4480, 262, 700, 'Đầu giường phòng ngủ 1, phía trong'], ['o', 4270, 2122, 700, 'Đầu giường phòng ngủ 1, phía ngoài, kèm công tắc'], ['o', 7788, 1180, 1100, 'Sau TV phòng ngủ 1: 3 ổ và mạng'], ['o', 5300, 3158, 400, 'Lối đi phòng ngủ 1, thiết bị chăm sóc'],
+  ['o', 3488, 1960, 1200, 'Ngay trên mặt tủ giày: sạc điện thoại, máy sấy giày'], ['o', 265, 2700, 450, 'Đầu sofa phía tủ rượu, có USB'], ['o', 265, 5080, 450, 'Đầu sofa phía tủ lạnh, có USB'], ['o', 3455, 4040, 1100, 'Sau TV phòng khách: 4 ổ và mạng'], ['o', 3455, 4780, 500, 'Mặt kệ TV phòng khách: loa, bộ phát wifi, sạc'], ['o', 3470, 5500, 1250, 'Hốc bàn thờ, nguồn đèn thờ'], ['o', 3190, 4720, 250, 'Hông kệ TV, cắm bếp lẩu khi ngồi đất'], ['o', 300, 2285, 2150, 'Nguồn đèn trong tủ rượu'],
+  ['o', 262, 6120, 1150, 'Mặt bếp cạnh tủ lạnh'], ['o', 262, 7560, 500, 'Trong tủ góc bếp, cách chậu rửa: lọc nước, máy rửa bát'],
+  ['o', 4480, 262, 700, 'Đầu giường phòng ngủ 1, phía trong'], ['o', 4270, 2122, 700, 'Đầu giường phòng ngủ 1, phía ngoài, kèm công tắc'], ['o', 7788, 1180, 1100, 'Sau TV phòng ngủ 1: 3 ổ và mạng'], ['o', 7776, 1900, 550, 'Mặt kệ TV phòng ngủ 1: sạc, đèn, máy đo huyết áp'], ['o', 5300, 3158, 400, 'Lối đi phòng ngủ 1, thiết bị chăm sóc'],
   ['o', 248, 1480, 1300, 'Gương WC1, có nắp che'], ['o', 5450, 3335, 1300, 'Gương WC2, có nắp che'],
-  ['o', 6040, 8466, 700, 'Đầu giường phòng ngủ 2, phía cửa sổ'], ['o', 6230, 6682, 700, 'Đầu giường phòng ngủ 2, phía ngoài, kèm công tắc'], ['o', 3908, 7585, 1100, 'Chân giường phòng ngủ 2, dự phòng TV'], ['o', 3690, 5100, 1150, 'Tủ góc phòng ngủ 2, máy sấy tóc'], ['o', 6465, 4835, 400, 'Cạnh sofa phòng ngủ 2'], ['o', 7098, 5200, 1300, 'Lô gia 2, có nắp che'],
+  ['o', 6040, 8466, 700, 'Đầu giường phòng ngủ 2, phía cửa sổ'], ['o', 6230, 6682, 700, 'Đầu giường phòng ngủ 2, phía ngoài, kèm công tắc'], ['o', 3908, 7585, 1100, 'Chân giường phòng ngủ 2, dự phòng TV'], ['o', 3690, 5100, 1150, 'Tủ góc phòng ngủ 2, máy sấy tóc'], ['o', 6650, 4835, 500, 'Cạnh sofa phòng ngủ 2, dưới giá sách'], ['o', 7098, 5200, 1300, 'Lô gia 2, có nắp che'],
   ['r', 262, 5728, 1950, 'Tủ lạnh'], ['r', 300, 6745, 500, 'Bếp từ, chờ dây công suất lớn'], ['r', 262, 7250, 1150, 'Lò vi sóng'], ['r', 1942, 560, 1900, 'Bình nóng lạnh WC1'], ['r', 3655, 3600, 1900, 'Bình nóng lạnh WC2'], ['r', 608, 7960, 1200, 'Máy giặt lô gia 1, có nắp che'], ['r', 7800, 7350, 1900, 'Cục nóng điều hòa'],
-  ['a', 262, 3890, 2450, 'Dàn lạnh phòng khách, vị trí dự kiến'], ['a', 6450, 3158, 2450, 'Dàn lạnh phòng ngủ 1, thổi ngang chân giường, dự kiến'], ['a', 5700, 4835, 2450, 'Dàn lạnh phòng ngủ 2, dự kiến'],
+  ['a', 1560, 2275, 2450, 'Dàn lạnh phòng khách, trên tủ rượu, thổi dọc phòng'], ['a', 6540, 3158, 2450, 'Dàn lạnh phòng ngủ 1, thổi ngang chân giường'], ['a', 4625, 4835, 2450, 'Dàn lạnh phòng ngủ 2, trên cửa WC2, thổi về chân giường'],
 ];
-const KIND = { o: ['Ổ cắm', '#185fa5'], r: ['Đường dây riêng', '#d85a30'], c: ['Công tắc', '#5f5a78'], t: ['Tủ điện', '#201a3d'], a: ['Điều hòa', '#0f8f7f'] };
-export const lite = { night: false, plan: false, on: new Set() };
+const KIND = { o: ['Ổ cắm', '#185fa5'], r: ['Đường dây riêng', '#d85a30'], c: ['Công tắc', '#5f5a78'], t: ['Tủ điện', '#201a3d'], a: ['Dàn lạnh điều hòa', '#0f8f7f'] };
+export const lite = { night: false, plan: false, on: new Set(), air: new Set() };
+// Luồng gió minh họa: [tên, x, y miệng gió, hướng y, tầm thổi, bề rộng, độ xòe]
+const AIR = { khach: ['Phòng khách, khoảng 18.000 BTU', 1560, 2480, 1, 4500, 760, .16], ngu1: ['Phòng ngủ 1, khoảng 9.000 BTU', 6540, 2950, -1, 2620, 660, .17], ngu2: ['Phòng ngủ 2, khoảng 9.000 BTU', 4625, 5040, 1, 3300, 660, .15] };
+const NA = 90, still = matchMedia('(prefers-reduced-motion:reduce)').matches, puffs = new THREE.InstancedMesh(new THREE.ConeGeometry(.013, .17, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8, depthWrite: false }), NA * 3); puffs.frustumCulled = false; puffs.count = 0;
+let big = 1; // phóng to vệt gió khi nhìn từ xa
+export const airOn = () => lite.air.size > 0 && puffs.visible && !still;
+export function stepAir(t) {
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), v = new THREE.Vector3(), sc = new THREE.Vector3(), c = new THREE.Color(), a = new THREE.Color('#1f7fd6'), b = new THREE.Color(big > 1 ? '#5fb4f2' : '#a9dcff'); let n = 0;
+  for (const g of lite.air) { const [, x, y, dir, L, w, sp] = AIR[g]; for (let i = 0; i < NA; i++) {
+    const u = (i * .618034) % 1 - .5, k = (i * .7548777) % 1, f = (k + t / 5200) % 1, s = f * L, z0 = 2370, at = f0 => { const d = f0 * L; return p.set((x + u * (w + 2 * sp * d)) / 1e3, (z0 - (z0 - 330 - 500 * ((i * .33) % 1)) * f0 ** 1.9) / 1e3, (y + dir * d) / 1e3).clone(); };
+    const A = at(f), B = at(Math.min(1, f + .02)); v.copy(B).sub(A); if (v.lengthSq() < 1e-9) v.set(0, -1, 0); q.setFromUnitVectors(up, v.normalize()); const e = Math.min(1, f * 8, (1 - f) * 5); sc.set(e * big * 1.25, e * big * (1.1 - f * .4), e * big * 1.25); M.compose(A, q, sc); puffs.setMatrixAt(n, M); puffs.setColorAt(n, c.copy(a).lerp(b, f)); n++; } }
+  puffs.count = n; puffs.instanceMatrix.needsUpdate = true; if (puffs.instanceColor) puffs.instanceColor.needsUpdate = true;
+}
 
 // ---- Bản đồ sáng nhìn từ trên xuống, tính cả tường chắn ----
 const NX = 116, NY = 126, N = NX * NY, tex = new THREE.DataTexture(new Uint8Array(N * 4), NX, NY); tex.magFilter = tex.minFilter = THREE.LinearFilter;
@@ -75,7 +87,7 @@ const icon = (k, col) => { const c = document.createElement('canvas'); c.width =
 const icons = {}; for (const k in KIND) icons[k] = icon(k, KIND[k][1]);
 const bulbOn = new THREE.MeshBasicMaterial({ color: '#fff3d6' }), bulbOff = new THREE.MeshBasicMaterial({ color: '#b9b4ac' }), ring = new THREE.MeshStandardMaterial({ color: '#ffffff' }), dot = new THREE.MeshBasicMaterial({ color: '#ffb52e', depthTest: false, transparent: true }), dotE = new THREE.MeshBasicMaterial({ color: '#7a4a05', depthTest: false, transparent: true }), glowM = {}; for (const k of ['top', 'mid']) glowM[k] = new THREE.MeshBasicMaterial({ map: ramp(k), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide });
 
-export function initElectric(scene) { scene.add(gLamp, gPlan); }
+export function initElectric(scene) { scene.add(gLamp, gPlan, puffs); }
 // Gọi lại mỗi khi đổi tường, góc nhìn, ngày/đêm hoặc bật tắt đèn
 export function updateLight({ view, H, removed, alive, full, hemi, sun, scene, bg, top }) {
   const k = removed.join() + full; if (k !== key) { key = k; cache = build(alive, full); }
@@ -91,6 +103,7 @@ export function updateLight({ view, H, removed, alive, full, hemi, sun, scene, b
     else if (lite.plan) { const a = new THREE.Mesh(new THREE.CircleGeometry(.11, 24), dotE), b = new THREE.Mesh(new THREE.CircleGeometry(.085, 24), dot); for (const [m, o] of [[a, 20], [b, 21]]) { m.rotation.x = -Math.PI / 2; m.position.set(x / 1e3, .03, y / 1e3); m.renderOrder = o; gPlan.add(m); } }
   };
   for (const g in DOWN) for (const p of DOWN[g]) put(g, ...p); for (const p of OUT) put('lg', ...p);
+  puffs.visible = full; big = view === 'walk' ? 1 : 1.9; puffs.renderOrder = 12; stepAir(performance.now());
   if (full) {
     for (const [g, ax, at, a, b, z0, zt, kind, s] of GLOW) { const z1 = g === 'hat' || g === 'hat1' ? Math.min(zt, top) : zt; if (!lite.on.has(g) || z1 - z0 < 100) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry((b - a) / 1e3, (z1 - z0) / 1e3), glowM[kind]); if (ax === 'x') { m.rotation.y = s * Math.PI / 2; m.position.set(at / 1e3, (z0 + z1) / 2e3, (a + b) / 2e3); } else m.position.set((a + b) / 2e3, (z0 + z1) / 2e3, at / 1e3); gLamp.add(m); }
     glowM.top.opacity = glowM.mid.opacity = n ? .75 : .3;
@@ -108,12 +121,13 @@ export function electricUI({ $, change, isFull }) {
   const bg = Object.entries(GROUP_NAMES).map(([g, n]) => { const b = btn('', () => { lite.on.has(g) ? lite.on.delete(g) : lite.on.add(g); sync(); }); b.append(mk('span', n), mk('i')); b.g = g; b.setAttribute('role', 'switch'); gr.append(b); return b; });
   const n28 = Object.values(DOWN).flat().length, rows = [['#ffb52e', 'Downlight âm trần 12 W', n28]].concat(Object.entries(KIND).map(([k, v]) => [v[1], v[0], POINTS.filter(p => p[0] === k).length]));
   for (const [c, n, q] of rows) { const li = mk('li'), i = mk('i'); i.style.background = c; li.append(i, mk('span', n), mk('b', String(q))); lg.append(li); }
-  const h1 = mk('h3', 'Cảnh đèn'), h2 = mk('h3', 'Từng nhóm'), h3 = mk('h3', 'Ký hiệu sơ đồ điện'); const show = v => { box.hidden = !v; $('lbtn').setAttribute('aria-expanded', v); }, hd = mk('div'), x = btn('Đóng', () => { show(false); $('lbtn').focus(); }); hd.className = 'hd'; hd.append(mk('b', 'Đèn'), x); box.append(hd, h3, lg, h1, sc, h2, gr);
+  const h1 = mk('h3', 'Cảnh đèn'), h2 = mk('h3', 'Từng nhóm'), h3 = mk('h3', 'Ký hiệu sơ đồ điện'), h4 = mk('h3', 'Luồng gió điều hòa'), ga = mk('div'); ga.className = 'gr';
+  const ba = Object.entries(AIR).map(([g, a]) => { const b = btn('', () => { lite.air.has(g) ? lite.air.delete(g) : lite.air.add(g); sync(); }); b.append(mk('span', a[0]), mk('i')); b.g = g; b.setAttribute('role', 'switch'); ga.append(b); return b; }); const show = v => { box.hidden = !v; $('lbtn').setAttribute('aria-expanded', v); }, hd = mk('div'), x = btn('Đóng', () => { show(false); $('lbtn').focus(); }); hd.className = 'hd'; hd.append(mk('b', 'Đèn và điều hòa'), x); box.append(hd, h3, lg, h4, ga, h1, sc, h2, gr);
   // Đóng bằng nút, phím Esc, hoặc chạm vào mô hình khi khung nhìn hẹp
   addEventListener('keydown', e => { if (e.key === 'Escape') show(false); }); $('stage').addEventListener('pointerdown', e => { if (e.target.tagName === 'CANVAS' && $('stage').clientWidth < 760) show(false); }, true);
   function sync() {
     $('day').setAttribute('aria-pressed', !lite.night); $('night').setAttribute('aria-pressed', lite.night); $('eplan').setAttribute('aria-pressed', lite.plan); $('eplan').hidden = !isFull();
-    bs.forEach(b => b.setAttribute('aria-pressed', same(b.a))); bg.forEach(b => { b.setAttribute('aria-checked', lite.on.has(b.g)); b.hidden = !isFull() && EXTRA.includes(b.g); }); h3.hidden = lg.hidden = !(lite.plan && isFull()); change();
+    bs.forEach(b => b.setAttribute('aria-pressed', same(b.a))); bg.forEach(b => { b.setAttribute('aria-checked', lite.on.has(b.g)); b.hidden = !isFull() && EXTRA.includes(b.g); }); h3.hidden = lg.hidden = !(lite.plan && isFull()); h4.hidden = ga.hidden = !isFull(); ba.forEach(b => b.setAttribute('aria-checked', lite.air.has(b.g))); change();
   }
   $('day').onclick = () => { lite.night = false; sync(); }; $('night').onclick = () => { lite.night = true; if (!lite.on.size) lite.on = new Set(SCENES['Bật hết']); sync(); };
   $('eplan').onclick = () => { lite.plan = !lite.plan; sync(); }; $('lbtn').onclick = () => show(box.hidden);
