@@ -53,8 +53,8 @@ function box(p, r, y0, y1, m, ud) { if (y1 - y0 < 5) return; const o = new THREE
 const wipe = g => { for (const c of [...g.children]) { c.traverse(o => o.geometry?.dispose()); g.remove(c); } };
 const cutH = () => view === 'walk' ? S.H : Math.min(cut, S.H), alive = g => !g || g.split('&').every(q => q[0] === '!' ? S.removed.includes(q.slice(1)) : !S.removed.includes(q));
 
-const LED = mat('#fff1cf', { emissive: '#ffd98a', emissiveIntensity: .9 });
-function relight() { ready = true; updateLight({ view, H: S.H, removed: S.removed, alive, full: isFull(), hemi, sun, scene, bg: bgColor(), top: cutH() }); LED.emissiveIntensity = lite.on.has('dem2') || lite.on.has('ngu2') ? 1 : .05; touch(); }
+const LED = mat('#fff1cf', { emissive: '#ffd98a', emissiveIntensity: .9 }), LED1 = mat('#fff0cf', { emissive: '#ffd98a', emissiveIntensity: .05 });
+function relight() { ready = true; updateLight({ view, H: S.H, removed: S.removed, alive, full: isFull(), hemi, sun, scene, bg: bgColor(), top: cutH() }); LED.emissiveIntensity = lite.on.has('dem2') || lite.on.has('ngu2') ? 1 : .05; LED1.emissiveIntensity = lite.on.has('dem1') || lite.on.has('hat1') ? 1.1 : .05; touch(); }
 function drawShell() {
   wipe(gShell); const h = cutH(); cap.color.set(view === 'walk' ? PAL.wall : '#4b3cab'); cap2.color.set(view === 'walk' ? PAL.wall : '#6a5fb0'); cap3.color.set(view === 'walk' ? PAL.wall : '#f2a51f');
   box(gShell, [0, 0, W, D], -200, -2, mat('#cdb796'));
@@ -92,7 +92,7 @@ const lab = ROOMS.map(r => { const e = document.createElement('div'), n = docume
 
 // ---------- Chọn mặt bằng và góc nhìn ----------
 const press = (sel, k, v) => all(sel).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === v));
-let pal = 'kem';
+let pal = 'xanh';
 function drawAll() {
   const on = S.id === 'a2'; $('eplan').hidden = !on; $('tip').hidden = true; setPal(on && pal); wm.color.set(PAL.wall); leafM.color.set(PAL.wood); $('pals').hidden = !on; press('[data-m]', 'm', pal);
   if (on) { S.items.forEach(i => tint(i, pal)); for (const r in S.floors) if (S.floors[r].startsWith('go')) S.floors[r] = PALS[pal].floor; }

@@ -79,6 +79,21 @@ export function buildItem(it, cut) {
     if (H > 2250) b(A, H - 2250, S, xa, 2250, zs, c);
     const y = 1100; cyl(50, 65, 95, xa, y, 20, '#e8e3d6'); for (const i of [-18, 0, 18]) cyl(3, 3, 150, xa + i, y + 85, 20, '#b3261e', 6); for (const s of [-1, 1]) { cyl(35, 48, 150, xa + s * A * .32, y, -50, '#e8e3d6'); ball(62, xa + s * A * .32, y + 200, -50, s < 0 ? '#e9b93c' : '#d9643c'); } b(A * .42, 260, 20, xa, y, zb + 60, '#c9973a');
   }
+  else if (t === 'vachtv') { // vách phẳng tới trần, nan ở hai mép; kệ treo cách sàn 15 cm, đầu +x bo tròn
+    const H = Math.min(h, cut), zb = -d / 2, R = d, L = w - R, x0 = -w / 2, xq = w / 2 - R, E = Math.min(330, w * .18), dk = shade(c, -.14);
+    b(w, H, 20, 0, 0, zb + 10, c); for (const e of [-1, 1]) { b(8, H, 22, e * (w / 2 - E - 10), 0, zb + 11, dk); for (let i = 0; i < 6; i++) b(22, H, 14, e * (w / 2 - 25 - i * (E - 30) / 5), 0, zb + 27, dk); }
+    const tw = Math.min(1230, w - 2 * E + 60); b(tw, tw * .577, 36, 0, 850, zb + 62, mat('#15131f', { roughness: .2 })); b(300, 180, 26, 0, 1100, zb + 32, dark);
+    b(L, 286, d - 18, x0 + L / 2, 150, -9, dk); quad(R - 4, 286, xq, 150, zb, 1, fc); b(L, 14, d, x0 + L / 2, 436, 0, c); quad(R, 14, xq, 436, zb, 1, c); const n = 3; for (let i = 0; i < n; i++) b(L / n - 6, 280, 16, x0 + L / n * (i + .5), 153, d / 2 - 9, fc);
+    b(w - R, 8, 14, x0 + L / 2, 142, d / 2 - 60, mat('#fff0cf', { emissive: '#ffd98a', emissiveIntensity: .05 }));
+  }
+  else if (t === 'bang' || t === 'luoiho' || t === 'trauba' || t === 'thaomoc') {
+    const pot = t === 'thaomoc' ? '#c98b66' : t === 'bang' ? '#d9d2c4' : '#efe9dd', ph = t === 'bang' ? h * .2 : t === 'luoiho' ? h * .3 : h * .42, pr = w * (t === 'bang' ? .36 : .4); cyl(pr * .78, pr, ph, 0, 0, 0, pot, 28); cyl(pr * .9, pr * .9, 6, 0, ph - 8, 0, '#4a3428', 24);
+    const rnd = (n => () => (n = n * 16807 % 2147483647) / 2147483647)(11), leaf = (x, y, z, L, W2, yaw, pit, col) => { const o = add(new THREE.SphereGeometry(.5, 10, 6), col, x, y, z); o.scale.set(L / 1e3, L * .05 / 1e3, W2 / 1e3); o.rotation.set(0, -yaw, pit, 'YXZ'); return o; };
+    if (t === 'luoiho') for (let i = 0; i < 13; i++) { const a = i * 2.4, r = pr * .62 * Math.sqrt(i / 13), l = (h - ph) * (1 - .45 * (i / 13)) * (.9 + rnd() * .1), o = add(new THREE.ConeGeometry(pr * .2 / 1e3, l / 1e3, 4), mat(shade(c, i % 3 ? -.05 : .22), { flatShading: true }), r * Math.cos(a) * 1.25, ph + l / 2 - 10, r * Math.sin(a) * 1.25); o.scale.z = .28; o.rotation.set(Math.sin(a) * .13, a, -Math.cos(a) * .13); }
+    else if (t === 'bang') { cyl(13, 9, h * .72, 0, ph - 10, 0, '#7a5a3e', 8); for (let i = 0; i < 22; i++) { const a = i * 2.4, u = i / 21, y = ph + h * (.2 + .56 * u), R2 = w * (.3 - .1 * Math.abs(u - .4)); leaf(R2 * Math.cos(a), y, R2 * Math.sin(a), w * .42, w * .27, a, .35 + u * .5, shade(c, i % 3 * .1 - .08)); } }
+    else if (t === 'trauba') for (let i = 0; i < 26; i++) { const a = i * 2.4, u = i / 25, r = pr * (.35 + .95 * u); leaf(r * Math.cos(a), ph + (h - ph) * (.85 - .85 * u * u) - 5, r * Math.sin(a), w * .3, w * .2, a, .5 - u * 1.2, shade(c, i % 4 * .1 - .1)); }
+    else for (let i = 0; i < 18; i++) { const a = i * 2.4, r = pr * Math.sqrt(i / 18); ball(w * .11, r * Math.cos(a), ph + (h - ph) * (.75 - .4 * i / 18), r * Math.sin(a), mat(shade(c, i % 3 * .12 - .1), { flatShading: true })); }
+  }
   else if (t === 'vitrine') { // đầu +x bo tròn làm kệ trưng bày hở; phần trong có cánh kính, dưới là tủ kín
     const H = Math.min(h, cut), full = H === h, R = d, W = w - R, x0 = -w / 2, xq = w / 2 - R, zb = -d / 2, bh = Math.min(800, h * .4), n = Math.max(2, Math.round(W / 330)), q = W / n, cs = ['#3f6b4a', '#7a2436', '#c9973a', '#4d5375', '#e9e4da'], f = d / 2, A = PAL.art;
     b(w - 6, H, 14, -3, 0, zb + 7, shade(c, -.12)); b(W, 60, d - 40, x0 + W / 2, 0, -20, dark); b(W, bh - 60, d - 18, x0 + W / 2, 60, -9, shade(c, -.1)); for (let i = 0; i < n; i++) { b(q - 6, bh - 70, 18, x0 + q * (i + .5), 65, f - 9, fc); b(12, 150, 14, x0 + q * (i + (i % 2 ? .12 : .88)), bh - 230, f + 6, steel()); }

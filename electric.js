@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { W, D, WALLS, OPENINGS } from './data.js';
 
-export const GROUP_NAMES = { sanh: 'Sảnh', khach: 'Phòng khách', hat: 'Đèn hắt TV, tủ rượu, bàn thờ', bep: 'Bếp', hatbep: 'Đèn dưới tủ bếp', ngu1: 'Phòng ngủ 1', dem1: 'Đèn đêm phòng ngủ 1', ngu2: 'Phòng ngủ 2', dem2: 'Đèn gương, đèn đêm phòng ngủ 2', wc: 'Hai WC', lg: 'Hai lô gia' };
-export const SCENES = { 'Bật hết': ['sanh', 'khach', 'hat', 'bep', 'hatbep', 'ngu1', 'ngu2', 'wc', 'lg'], 'Tiếp khách': ['sanh', 'khach', 'hat', 'bep', 'hatbep'], 'Xem TV': ['hat', 'hatbep'], 'Đi ngủ': ['dem1', 'dem2'], 'Tắt hết': [] };
+export const GROUP_NAMES = { sanh: 'Sảnh', khach: 'Phòng khách', hat: 'Đèn hắt TV, tủ rượu, bàn thờ', bep: 'Bếp', hatbep: 'Đèn dưới tủ bếp', ngu1: 'Phòng ngủ 1', hat1: 'Đèn hắt TV phòng ngủ 1', dem1: 'Đèn đêm phòng ngủ 1', ngu2: 'Phòng ngủ 2', dem2: 'Đèn gương, đèn đêm phòng ngủ 2', wc: 'Hai WC', lg: 'Hai lô gia' };
+const EXTRA = ['hat', 'hatbep', 'hat1', 'dem1', 'dem2']; // nhóm chỉ có trong phương án A2+
+export const SCENES = { 'Bật hết': ['sanh', 'khach', 'hat', 'bep', 'hatbep', 'ngu1', 'hat1', 'ngu2', 'wc', 'lg'], 'Tiếp khách': ['sanh', 'khach', 'hat', 'bep', 'hatbep'], 'Xem TV': ['hat', 'hatbep'], 'Đi ngủ': ['dem1', 'dem2'], 'Tắt hết': [] };
 // Downlight âm trần 12 W, khoảng 1.150 lm mỗi đèn
 export const DOWN = {
   sanh: [[2800, 1200]],
@@ -15,9 +16,9 @@ export const DOWN = {
 };
 const OUT = [[2000, 8250], [7430, 6000]]; // đèn chống ẩm lô gia
 // Đèn hắt: [nhóm, x0, y0, x1, y1, độ mạnh]
-const STRIP = [['hat', 3180, 3300, 3180, 4800, .3], ['hat', 350, 2560, 1800, 2560, .3], ['hat', 3000, 5000, 3000, 5650, .35], ['hatbep', 640, 6300, 640, 7400, .55], ['dem1', 4500, 2180, 6300, 2180, .16], ['dem2', 4100, 6620, 6000, 6620, .16], ['dem2', 4220, 5000, 4220, 5600, .28]];
+const STRIP = [['hat', 3180, 3300, 3180, 4800, .3], ['hat', 350, 2560, 1800, 2560, .3], ['hat', 3000, 5000, 3000, 5650, .35], ['hatbep', 640, 6300, 640, 7400, .55], ['dem1', 4500, 2180, 6300, 2180, .16], ['dem1', 7440, 350, 7440, 2000, .1], ['hat1', 7430, 450, 7430, 1900, .3], ['dem2', 4100, 6620, 6000, 6620, .16], ['dem2', 4220, 5000, 4220, 5600, .28]];
 // Mảng sáng trên tường: [nhóm, trục, vị trí, từ, tới, z0, z1, kiểu]
-const GLOW = [['hatbep', 'x', 256, 6190, 7690, 860, 1500, 'top', 1], ['hat', 'x', 3462, 3180, 4900, 480, 1900, 'mid', -1], ['hat', 'x', 3477, 4950, 5720, 1100, 2250, 'top', -1], ['hat', 'y', 2277, 262, 1840, 800, 2390, 'top', 1]];
+const GLOW = [['hat1', 'x', 7776, 420, 1940, 660, 1760, 'mid', -1], ['hatbep', 'x', 256, 6190, 7690, 860, 1500, 'top', 1], ['hat', 'x', 3462, 3180, 4900, 480, 1900, 'mid', -1], ['hat', 'x', 3477, 4950, 5720, 1100, 2250, 'top', -1], ['hat', 'y', 2277, 262, 1840, 800, 2390, 'top', 1]];
 // Điểm điện: [loại, x, y, z, tên]. o = ổ thường, r = đường dây riêng, c = công tắc, t = tủ điện, a = điều hòa dự kiến
 export const POINTS = [
   ['t', 2118, 850, 1700, 'Tủ điện hiện có (vị trí gần đúng)'],
@@ -60,7 +61,7 @@ function build(alive, full) {
   const blocks = WALLS.filter(w => alive(w[4])).concat(OPENINGS.filter(o => alive(o.g) && (o.t === 'hatch' || o.main)).map(o => o.r));
   const down = r2 => .62 * (6.8 / (6.8 + r2)) ** 2 + .1 / (1 + r2 / 5), soft = r2 => 1 / (1 + r2 * 3), day = r2 => 1 / (1 + r2 / 2.2); const f = {};
   for (const g in DOWN) f[g] = field(DOWN[g].map(p => [...p, 1.64]), blocks, down, 5500); f.lg = field(OUT.map(p => [...p, 1]), blocks, down, 4500);
-  if (full) for (const g of ['hat', 'hatbep', 'dem1', 'dem2']) f[g] = field(STRIP.filter(s => s[0] === g).flatMap(s => line(s[1], s[2], s[3], s[4], s[5], 5)), blocks, soft, 3500);
+  if (full) for (const g of EXTRA) f[g] = field(STRIP.filter(s => s[0] === g).flatMap(s => line(s[1], s[2], s[3], s[4], s[5], 5)), blocks, soft, 3500);
   const half = full ? .45 : 1; // rèm cầu vồng và bếp che nửa cửa lô gia 1
   f.day = field([...line(720, 7690, 2075, 7690, .5 * half, 4), ...line(2075, 7690, 3430, 7690, .5, 4), ...line(4415, 8470, 6125, 8470, .6, 5), ...line(6790, 3900, 6790, 4600, .13, 2), ...line(7050, 3660, 7700, 3660, .28, 2), ...line(700, 8400, 3400, 8400, .8, 5), ...line(7300, 4300, 7300, 7900, .45, 5)], blocks, day, 9000);
   return f;
@@ -91,7 +92,7 @@ export function updateLight({ view, H, removed, alive, full, hemi, sun, scene, b
   };
   for (const g in DOWN) for (const p of DOWN[g]) put(g, ...p); for (const p of OUT) put('lg', ...p);
   if (full) {
-    for (const [g, ax, at, a, b, z0, zt, kind, s] of GLOW) { const z1 = g === 'hat' ? Math.min(zt, top) : zt; if (!lite.on.has(g) || z1 - z0 < 100) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry((b - a) / 1e3, (z1 - z0) / 1e3), glowM[kind]); if (ax === 'x') { m.rotation.y = s * Math.PI / 2; m.position.set(at / 1e3, (z0 + z1) / 2e3, (a + b) / 2e3); } else m.position.set((a + b) / 2e3, (z0 + z1) / 2e3, at / 1e3); gLamp.add(m); }
+    for (const [g, ax, at, a, b, z0, zt, kind, s] of GLOW) { const z1 = g === 'hat' || g === 'hat1' ? Math.min(zt, top) : zt; if (!lite.on.has(g) || z1 - z0 < 100) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry((b - a) / 1e3, (z1 - z0) / 1e3), glowM[kind]); if (ax === 'x') { m.rotation.y = s * Math.PI / 2; m.position.set(at / 1e3, (z0 + z1) / 2e3, (a + b) / 2e3); } else m.position.set((a + b) / 2e3, (z0 + z1) / 2e3, at / 1e3); gLamp.add(m); }
     glowM.top.opacity = glowM.mid.opacity = n ? .75 : .3;
     if (lite.plan) for (const [t, x, y, z, name] of POINTS) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: icons[t], depthTest: view === 'walk' })); const q = view === 'walk' ? .1 : .19; s.scale.set(q, q, 1); s.position.set(x / 1e3, z / 1e3, y / 1e3); s.renderOrder = 30; s.userData.point = { t, z, name }; gPlan.add(s); }
   }
@@ -112,7 +113,7 @@ export function electricUI({ $, change, isFull }) {
   addEventListener('keydown', e => { if (e.key === 'Escape') show(false); }); $('stage').addEventListener('pointerdown', e => { if (e.target.tagName === 'CANVAS' && $('stage').clientWidth < 760) show(false); }, true);
   function sync() {
     $('day').setAttribute('aria-pressed', !lite.night); $('night').setAttribute('aria-pressed', lite.night); $('eplan').setAttribute('aria-pressed', lite.plan); $('eplan').hidden = !isFull();
-    bs.forEach(b => b.setAttribute('aria-pressed', same(b.a))); bg.forEach(b => { b.setAttribute('aria-checked', lite.on.has(b.g)); b.hidden = !isFull() && ['hat', 'hatbep', 'dem1', 'dem2'].includes(b.g); }); h3.hidden = lg.hidden = !(lite.plan && isFull()); change();
+    bs.forEach(b => b.setAttribute('aria-pressed', same(b.a))); bg.forEach(b => { b.setAttribute('aria-checked', lite.on.has(b.g)); b.hidden = !isFull() && EXTRA.includes(b.g); }); h3.hidden = lg.hidden = !(lite.plan && isFull()); change();
   }
   $('day').onclick = () => { lite.night = false; sync(); }; $('night').onclick = () => { lite.night = true; if (!lite.on.size) lite.on = new Set(SCENES['Bật hết']); sync(); };
   $('eplan').onclick = () => { lite.plan = !lite.plan; sync(); }; $('lbtn').onclick = () => show(box.hidden);
@@ -124,6 +125,7 @@ const cm = v => (v / 10).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
 export function info(it, name) {
   const L = [`Rộng ${cm(it.w)} × sâu ${cm(it.d)} × cao ${cm(it.h)} cm`]; if (it.z) L.push(`Cách sàn ${cm(it.z)} cm`);
   if (it.t === 'phan') L[0] = `Rộng ${cm(it.w)} × dài ${cm(it.d)} × cao ${cm(it.h)} cm`, L.push(`Phần nằm dài ${cm(it.d - 700)} cm, tủ đầu giường sâu 70 cm`);
+  if (it.t === 'vachtv') L.push(`Kệ sâu ${cm(it.d)} cm, mặt kệ cao 45 cm, cách sàn 15 cm`);
   if (it.t === 'tvtho') L.push(`Phần TV ${cm(it.w - 810)} cm, bàn thờ 81 cm`); if (it.t === 'hoclanh') L.push(`Hốc lọt lòng ${cm(it.w - 40)} cm`);
   return [name, ...L];
 }
