@@ -12,6 +12,21 @@ const steel = () => mat('#aab0b8', { roughness: .35, metalness: .4 });
 const dark = '#2b2838', wood = '#a97c50', white = '#ffffff';
 const shade = (c, k) => '#' + new THREE.Color(c).lerp(new THREE.Color(k < 0 ? '#000' : '#fff'), Math.abs(k)).getHexString();
 
+// Vách chạm thủng: nền hoa chanh, hoa sen, giữa là bánh xe pháp. W, H tính bằng mm.
+function carved(W, H) {
+  const sh = new THREE.Shape([[0, 0], [W, 0], [W, H], [0, H]].map(p => new THREE.Vector2(p[0] / 1e3, p[1] / 1e3)));
+  const leaf = (x, y, a, r0, r1, hw) => { const c = Math.cos(a), s = Math.sin(a), P = (r, t) => [(x + r * c - t * s) / 1e3, (y + r * s + t * c) / 1e3], m = (r0 + r1) / 2, h = new THREE.Path(); h.moveTo(...P(r0, 0)); h.quadraticCurveTo(...P(m, hw * 2), ...P(r1, 0)); h.quadraticCurveTo(...P(m, -hw * 2), ...P(r0, 0)); sh.holes.push(h); };
+  const arc = (x, y, r0, r1, a0, a1) => { const h = new THREE.Path(), n = 5, q = []; for (let i = 0; i <= n; i++) q.push([r1, a0 + (a1 - a0) * i / n]); for (let i = n; i >= 0; i--) q.push([r0, a0 + (a1 - a0) * i / n]); h.setFromPoints(q.map(([r, a]) => new THREE.Vector2((x + r * Math.cos(a)) / 1e3, (y + r * Math.sin(a)) / 1e3))); h.closePath(); sh.holes.push(h); };
+  const cx = W / 2, cols = Math.max(2, Math.floor((W - 44) / 56)), k = (W - 44) / cols, PI = Math.PI;
+  const chanh = (y, rows) => { for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) for (let i = 0; i < 4; i++) leaf(22 + k * (c + .5), y + k * (r + .5), PI / 4 + i * PI / 2, k * .1, k * .63, k * .14); };
+  const sen = y => { for (const [a, r0, r1, w] of [[90, 26, 112, 14], [60, 26, 104, 13], [120, 26, 104, 13], [31, 28, 104, 12], [149, 28, 104, 12], [4, 34, 100, 9], [176, 34, 100, 9]]) leaf(cx, y, a * PI / 180, r0, r1, w); for (const e of [-1, 1]) { leaf(cx + e * 8, y - 20, e > 0 ? -.12 : PI + .12, 6, 98, 8); leaf(cx + e * 70, y + 100, e > 0 ? .5 : PI - .5, 4, 56, 9); } };
+  const banhxe = y => { for (let i = 0; i < 8; i++) { leaf(cx, y, i * PI / 4, 18, 80, 13); arc(cx, y, 92, 108, i * PI / 4 + .07, (i + 1) * PI / 4 - .07); } for (const e of [-1, 1]) for (const f of [-1, 1]) leaf(cx + e * 92, y + f * 92, Math.atan2(f, e), 0, 52, 10); };
+  const mid = H / 2, rows = Math.max(1, Math.floor((mid - 130 - 160 - 40) / k)), r1 = Math.ceil(rows / 2), r2 = rows - r1;
+  banhxe(mid); chanh(22, r1); chanh(H - 22 - r1 * k, r1);
+  const lo = 22 + r1 * k, hi = mid - 132, gap = (hi - lo - r2 * k - 150) / 2; sen(lo + gap + 38); sen(H - lo - gap - 112); if (r2) { chanh(hi - r2 * k, r2); chanh(H - hi, r2); }
+  return new THREE.ExtrudeGeometry(sh, { depth: .018, bevelEnabled: false, curveSegments: 5 });
+}
+
 export function buildItem(it, cut) {
   const g = new THREE.Group(), { w, d, h, c, t } = it;
   const fc = PAL.door || c; // màu cánh tủ
@@ -20,6 +35,8 @@ export function buildItem(it, cut) {
   const b = (W, H, D, x, y, z, m, r = 0) => add(r ? new RoundedBoxGeometry(W / 1e3, H / 1e3, D / 1e3, 3, Math.min(r, W / 2.01, H / 2.01, D / 2.01) / 1e3) : new THREE.BoxGeometry(W / 1e3, H / 1e3, D / 1e3), m, x, y + H / 2, z);
   const cyl = (r, r2, H, x, y, z, m, s = 20) => add(new THREE.CylinderGeometry(r2 / 1e3, r / 1e3, H / 1e3, s), m, x, y + H / 2, z);
   const ball = (r, x, y, z, m) => add(new THREE.IcosahedronGeometry(r / 1e3, 1), m, x, y, z);
+  // khối góc bo tròn 1/4: tâm ở góc sau (x, z), bán kính r, sx = hướng bo theo x
+  const quad = (r, H, x, y, z, sx, m) => { const S = new THREE.Shape(), n = 14; S.moveTo(0, 0); for (let i = 0; i <= n; i++) S.lineTo(sx * r * Math.cos(i / n * Math.PI / 2) / 1e3, r * Math.sin(i / n * Math.PI / 2) / 1e3); S.closePath(); const G = new THREE.ExtrudeGeometry(S, { depth: H / 1e3, bevelEnabled: false }); G.rotateX(Math.PI / 2); return add(G, m, x, y + H, z); };
   const legs = (H, s, m) => { for (const i of [-1, 1]) for (const j of [-1, 1]) b(s, H, s, i * (w / 2 - s), 0, j * (d / 2 - s), m); };
   const doors = (n, y, H, z, col) => { const q = w / n; for (let i = 0; i < n; i++) { b(q - 8, H, 18, -w / 2 + q * (i + .5), y, z, col); b(12, Math.min(160, H * .4), 14, -w / 2 + q * (i + (i % 2 ? .1 : .9)), y + H * .45, z + 16, steel()); } };
 
@@ -50,15 +67,33 @@ export function buildItem(it, cut) {
   else if (t === 'tvtho') { // bàn thờ ở đầu +x, TV ở phần còn lại, chung lưng ốp và chân kệ
     const A = Math.min(810, w * .4), T = w - A, H = Math.min(h, cut), xt = -w / 2 + T / 2, xa = w / 2 - A / 2, zb = -d / 2, lam = shade(c, -.18);
     b(w, H, 20, 0, 0, zb + 10, c); for (let x = -w / 2 + 40; x < -w / 2 + T - 20; x += 90) b(22, H, 16, x, 0, zb + 26, lam);
-    b(w, 70, 260, 0, 0, zb + 130, dark); b(T, 330, 300, xt, 70, zb + 150, shade(c, -.1)); const n = Math.max(2, Math.round(T / 600)); for (let i = 0; i < n; i++) b(T / n - 8, 310, 16, -w / 2 + T / n * (i + .5), 80, zb + 306, fc);
+    const R = 300, T2 = T - R, x2 = -w / 2 + R; b(w - R, 70, 260, R / 2, 0, zb + 130, dark); quad(260, 70, x2, 0, zb, -1, dark); b(T2, 330, 300, x2 + T2 / 2, 70, zb + 150, shade(c, -.1)); quad(R + 14, 308, x2, 80, zb, -1, fc); quad(R + 18, 14, x2, 388, zb, -1, c); b(T2, 14, 318, x2 + T2 / 2, 388, zb + 159, c); const n = Math.max(2, Math.round(T2 / 520)); for (let i = 0; i < n; i++) b(T2 / n - 8, 306, 16, x2 + T2 / n * (i + .5), 80, zb + 306, fc);
     const tw = Math.min(1230, T - 200); b(tw, tw * .575, 40, xt, 800, zb + 60, mat('#15131f', { roughness: .2 }));
-    b(A, 1000, d - 16, xa, 70, -8, shade(c, -.1)); for (const s of [-1, 1]) b(A / 2 - 8, 960, 16, xa + s * A / 4, 80, d / 2 - 8, fc); b(A, 30, d, xa, 1070, 0, shade(c, -.4));
-    for (const s of [-1, 1]) b(25, H, s < 0 ? d : d * .7, xa + s * (A / 2 - 12), 0, s < 0 ? 0 : -d * .15, c); if (H > 2250) b(A, H - 2250, d, xa, 2250, 0, c);
+    const S = d * .7, zs = -d / 2 + S / 2, f = d / 2 - 9, ex = it.o ? d - 90 : 0, zt = -5 + ex; // S: bề sâu hai vách hông, bằng nhau
+    b(A, 940, d - 16, xa, 70, -8, shade(c, -.1)); for (const e of [-1, 1]) b(24, 60, d - 10, xa + e * (A / 2 - 12), 1010, -5, c); b(A, 60, 14, xa, 1010, zb + 8, shade(c, -.2)); b(A, 30, d, xa, 1070, 0, shade(c, -.4));
+    for (const e of [-1, 1]) { b(A / 2 - 8, 696, 16, xa + e * A / 4, 78, f, fc); b(12, 150, 14, xa + e * 30, 560, f + 14, steel()); b(A / 2 - 8, 218, 16, xa + e * A / 4, 782, f, fc); b(150, 12, 14, xa + e * A / 4, 890, f + 14, steel()); }
+    b(A - 54, 40, d - 30, xa, 1018, ex - 4, c, 4); // mặt kéo mỏng 4 cm, hai chữ Thọ tròn ở cạnh trước
+    for (const e of [-1, 1]) { const X = xa + e * A * .24, Z = d / 2 - 19 + ex, dk = shade(c, -.45); const o = add(new THREE.TorusGeometry(.0165, .0018, 8, 28), dk, X, 1038, Z + 1); for (const [W2, H2, y] of [[2.6, 25, 1025.5], [17, 2.4, 1037], [12, 2.4, 1043], [12, 2.4, 1031]]) b(W2, H2, 3, X, y, Z, dk); }
+    if (it.o) { cyl(205, 215, 14, xa, 1058, zt + 5, '#c9973a', 40); for (const [x, z, r, H2, m] of [[0, 0, 62, 34, '#d9643c'], [-105, -70, 55, 26, '#6f9a5b'], [105, -70, 55, 26, '#e0c070'], [-105, 75, 48, 40, '#ffffff'], [105, 75, 48, 40, '#ffffff'], [0, 130, 40, 22, '#b98d63']]) { cyl(r * .7, r, H2, xa + x, 1072, zt + z, '#fbfaf6', 24); cyl(r * .8, r * .8, 5, xa + x, 1072 + H2 - 3, zt + z, m, 24); } }
+    for (const e of [-1, 1]) { const x = xa + e * (A / 2 - 9); b(18, Math.min(1100, H), S, x, 0, zs, c); if (H >= 2250) { const o = add(carved(S, 1150), mat(c, { side: THREE.DoubleSide }), 0, 0, 0); o.rotation.y = -Math.PI / 2; o.position.set((x + 9) / 1e3, 1.1, zb / 1e3); } }
+    if (H > 2250) b(A, H - 2250, S, xa, 2250, zs, c);
     const y = 1100; cyl(50, 65, 95, xa, y, 20, '#e8e3d6'); for (const i of [-18, 0, 18]) cyl(3, 3, 150, xa + i, y + 85, 20, '#b3261e', 6); for (const s of [-1, 1]) { cyl(35, 48, 150, xa + s * A * .32, y, -50, '#e8e3d6'); ball(62, xa + s * A * .32, y + 200, -50, s < 0 ? '#e9b93c' : '#d9643c'); } b(A * .42, 260, 20, xa, y, zb + 60, '#c9973a');
   }
-  else if (t === 'vitrine') { const n = Math.max(2, Math.round(w / 460)), q = w / n, H = Math.min(h, cut), bh = Math.min(800, h * .4), cs = ['#3f6b4a', '#7a2436', '#c9973a', '#4d5375', '#e9e4da'];
-    b(w, H, 14, 0, 0, -d / 2 + 7, shade(c, -.2)); b(w, bh, d - 16, 0, 0, -8, shade(c, -.1)); doors(n, 40, bh - 50, d / 2 - 8, fc); for (let i = 0; i <= n; i++) b(20, H, d, -w / 2 + 10 + i * (w - 20) / n, 0, 0, c); if (H === h) b(w, 24, d, 0, h - 24, 0, c);
-    const m = Math.max(2, Math.round((h - bh) / 400)), sh = (h - bh) / m; for (let j = 0; j < m; j++) { const y = bh + j * sh; if (y > H) break; b(w - 20, 18, d - 10, 0, y, 0, c); if (y + 320 > H) continue; for (let i = 0; i < n; i++) for (let u = 0; u < 4; u++) { const x = -w / 2 + q * i + q * (u + 1) / 5, z = (i * 3 + j * 5 + u) % 5; if ((i + j) % 3 === 2) { if (u % 2) cyl(38, 26, 150, x, y + 18, 0, cs[(z + 2) % 5], 14); } else { cyl(32, 32, 190, x, y + 18, 0, cs[z], 12); cyl(12, 11, 90, x, y + 205, 0, cs[z], 8); } } } }
+  else if (t === 'vitrine') { // đầu +x bo tròn làm kệ trưng bày hở; phần trong có cánh kính, dưới là tủ kín
+    const H = Math.min(h, cut), full = H === h, R = d, W = w - R, x0 = -w / 2, xq = w / 2 - R, zb = -d / 2, bh = Math.min(800, h * .4), n = Math.max(2, Math.round(W / 330)), q = W / n, cs = ['#3f6b4a', '#7a2436', '#c9973a', '#4d5375', '#e9e4da'], f = d / 2, A = PAL.art;
+    b(w - 6, H, 14, -3, 0, zb + 7, shade(c, -.12)); b(W, 60, d - 40, x0 + W / 2, 0, -20, dark); b(W, bh - 60, d - 18, x0 + W / 2, 60, -9, shade(c, -.1)); for (let i = 0; i < n; i++) { b(q - 6, bh - 70, 18, x0 + q * (i + .5), 65, f - 9, fc); b(12, 150, 14, x0 + q * (i + (i % 2 ? .12 : .88)), bh - 230, f + 6, steel()); }
+    for (const x of [x0 + 10, xq - 10]) b(20, H, d, x, 0, 0, c); quad(R - 30, 60, xq, 0, zb, 1, dark); quad(R, bh - 60, xq, 60, zb, 1, fc);
+    const m = Math.max(2, Math.round((h - bh) / 400)), sh = (h - bh) / m;
+    for (let j = 0; j <= m; j++) { const y = j === m ? h - 20 : bh + j * sh; if (y + 20 > H) break; b(W, 20, d - 26, x0 + W / 2, y, -13, c); quad(R, 20, xq, y, zb, 1, c); if (j === m || y + sh > H + 1) continue;
+      for (let i = 0; i < n; i++) for (let u = 0; u < 3; u++) { const x = x0 + q * i + q * (u + 1) / 4, z = (i * 3 + j * 5 + u) % 5; if ((i + j) % 3 === 2) { if (u % 2) { cyl(30, 38, 90, x, y + 70, -20, mat('#dcebf0', { transparent: true, opacity: .6, roughness: .1 }), 18); cyl(5, 5, 60, x, y + 20, -20, '#dcebf0', 8); cyl(30, 30, 5, x, y + 20, -20, '#dcebf0', 18); } } else { cyl(32, 32, 190, x, y + 20, -20, cs[z], 14); cyl(12, 11, 90, x, y + 205, -20, cs[z], 8); } }
+      const X = xq + 95, Z = zb + 100, y1 = y + 20; // đồ trưng bày trên kệ bo tròn
+      if (j % 4 === 0) { cyl(38, 62, 110, X, y1, Z, A[1], 28); cyl(62, 30, 80, X, y1 + 110, Z, A[1], 28); ball(26, X, y1 + 215, Z, A[0]); }
+      else if (j % 4 === 1) { cyl(46, 58, 70, X, y1, Z, '#efe9dd', 24); ball(70, X, y1 + 125, Z, '#6f9a5b'); }
+      else if (j % 4 === 2) { ball(52, X - 10, y1 + 52, Z, A[3]); ball(34, X + 45, y1 + 34, Z + 35, A[2]); }
+      else { b(100, 26, 80, X, y1, Z, A[0]); b(90, 24, 74, X, y1 + 26, Z, A[4]); cyl(24, 36, 90, X, y1 + 50, Z, '#c9973a', 22); }
+    }
+    if (full) for (let i = 0; i < n; i++) { const X = x0 + q * (i + .5), y = bh + 22, G = h - bh - 44, e = i % 2 ? -1 : 1; b(q - 40, G - 36, 5, X, y + 18, f - 9, mat('#d5e6ea', { transparent: true, opacity: .2, roughness: .05, depthWrite: false })); for (const k of [-1, 1]) b(20, G, 18, X + k * (q / 2 - 13), y, f - 9, c); for (const Y of [y, y + G - 20]) b(q - 6, 20, 18, X, Y, f - 9, c); b(10, 160, 14, X + e * (q / 2 - 13), y + G * .3, f + 6, steel()); }
+  }
   else if (t === 'phan') { // đầu giường ở -z; tủ kín hoàn toàn, mọi cánh mở ra phía trước (+z)
     const C = 700, zc = -d / 2 + C / 2, zf = -d / 2 + C, L = d - C, zl = zf + L / 2, mw = w - 80, N = 600, dk = shade(c, -.15);
     b(w, h, C - 18, 0, 0, zc - 9, dk); for (const e of [-1, 1]) b(20, h, C, e * (w / 2 - 10), 0, zc, c); b(w - 40, N - 4, 18, 0, 0, zf - 9, fc);

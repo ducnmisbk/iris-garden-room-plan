@@ -112,6 +112,14 @@ let look = null; const cv = renderer.domElement;
 cv.addEventListener('pointerdown', e => { if (view === 'walk') { look = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); } });
 cv.addEventListener('pointermove', e => { if (!look) return; yaw += (e.clientX - look[0]) * .004; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - look[1]) * .004)); look = [e.clientX, e.clientY]; touch(); });
 for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => { look = null; });
+// Bấm vào tủ thờ để kéo ngăn bày mâm cơm ra hoặc đẩy vào
+const ray = new THREE.Raycaster(); let tap = null;
+cv.addEventListener('pointerdown', e => { tap = [e.clientX, e.clientY]; });
+cv.addEventListener('pointerup', e => {
+  if (!tap || Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) > 6) return; const r = cv.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam());
+  const h = ray.intersectObjects([gItems, gShell], true).find(q => q.object.material !== gl), i = S.items.find(q => q.id === h?.object.userData.item); if (i?.t === 'tvtho') { if (i.o) delete i.o; else i.o = 1; drawItem(i); }
+});
 addEventListener('keydown', e => { if (view === 'walk' && !e.ctrlKey && !e.metaKey && /^(Key[WASD]|Arrow)/.test(e.code)) { keys.add(e.code); e.preventDefault(); } });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 all('#pad button').forEach(b => { b.onpointerdown = e => { e.preventDefault(); keys.add(b.dataset.k); touch(); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => keys.delete(b.dataset.k); });
