@@ -107,13 +107,15 @@ export function electricUI({ $, change, isFull }) {
   const bg = Object.entries(GROUP_NAMES).map(([g, n]) => { const b = btn('', () => { lite.on.has(g) ? lite.on.delete(g) : lite.on.add(g); sync(); }); b.append(mk('span', n), mk('i')); b.g = g; b.setAttribute('role', 'switch'); gr.append(b); return b; });
   const n28 = Object.values(DOWN).flat().length, rows = [['#ffb52e', 'Downlight âm trần 7 W', n28]].concat(Object.entries(KIND).map(([k, v]) => [v[1], v[0], POINTS.filter(p => p[0] === k).length]));
   for (const [c, n, q] of rows) { const li = mk('li'), i = mk('i'); i.style.background = c; li.append(i, mk('span', n), mk('b', String(q))); lg.append(li); }
-  const h1 = mk('h3', 'Cảnh đèn'), h2 = mk('h3', 'Từng nhóm'), h3 = mk('h3', 'Ký hiệu sơ đồ điện'); box.append(h3, lg, h1, sc, h2, gr);
+  const h1 = mk('h3', 'Cảnh đèn'), h2 = mk('h3', 'Từng nhóm'), h3 = mk('h3', 'Ký hiệu sơ đồ điện'); const show = v => { box.hidden = !v; $('lbtn').setAttribute('aria-expanded', v); }, hd = mk('div'), x = btn('Đóng', () => { show(false); $('lbtn').focus(); }); hd.className = 'hd'; hd.append(mk('b', 'Đèn'), x); box.append(hd, h3, lg, h1, sc, h2, gr);
+  // Đóng bằng nút, phím Esc, hoặc chạm vào mô hình khi khung nhìn hẹp
+  addEventListener('keydown', e => { if (e.key === 'Escape') show(false); }); $('stage').addEventListener('pointerdown', e => { if (e.target.tagName === 'CANVAS' && $('stage').clientWidth < 760) show(false); }, true);
   function sync() {
     $('day').setAttribute('aria-pressed', !lite.night); $('night').setAttribute('aria-pressed', lite.night); $('eplan').setAttribute('aria-pressed', lite.plan); $('eplan').hidden = !isFull();
     bs.forEach(b => b.setAttribute('aria-pressed', same(b.a))); bg.forEach(b => { b.setAttribute('aria-checked', lite.on.has(b.g)); b.hidden = !isFull() && ['hat', 'hatbep', 'dem1', 'dem2'].includes(b.g); }); h3.hidden = lg.hidden = !(lite.plan && isFull()); change();
   }
   $('day').onclick = () => { lite.night = false; sync(); }; $('night').onclick = () => { lite.night = true; if (!lite.on.size) lite.on = new Set(SCENES['Bật hết']); sync(); };
-  $('eplan').onclick = () => { lite.plan = !lite.plan; sync(); }; $('lbtn').onclick = () => { box.hidden = !box.hidden; $('lbtn').setAttribute('aria-expanded', !box.hidden); };
+  $('eplan').onclick = () => { lite.plan = !lite.plan; sync(); }; $('lbtn').onclick = () => show(box.hidden);
   return sync;
 }
 
