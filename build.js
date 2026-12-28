@@ -76,7 +76,7 @@ export function buildItem(it, cut) {
     b(w, h - M, d - 18, 0, M, -9, dk); for (const e of [-1, 1]) { b(q - 6, h - M - 8, 18, e * q / 2, M + 4, f - 9, c); b(12, 160, 14, e * 34, M + 60, f + 6, steel()); }
   }
   else if (t === 'upper2') { // hai tầng tới trần, máy hút mùi âm ở tầng dưới, thẳng bếp nấu
-    const n = Math.max(1, Math.round(w / 430)), k = h / 2; b(w, h, d - 18, 0, 0, -9, shade(c, -.12)); doors(n, 6, k - 10, d / 2 - 9, c); doors(n, k + 4, k - 10, d / 2 - 9, c); b(700, 45, d + 12, Math.min(300, w / 2 - 350), -2, 6, '#3a3550');
+    const n = Math.max(1, Math.round(w / 430)), k = h / 2; b(w, h, d - 18, 0, 0, -9, shade(c, -.12)); doors(n, 6, k - 10, d / 2 - 9, c); doors(n, k + 4, k - 10, d / 2 - 9, c); b(700, 45, d + 12, w * .132, -2, 6, '#3a3550');
   }
   else if (t === 'hoclanh') { // hai vách hông tới trần, khe thoát nhiệt, tủ tầng hai bên trên
     const f = d / 2, y = 2100, in_ = w - 40, F = Math.min(910, in_ - 40), fd = d - 60; for (const e of [-1, 1]) b(20, h, d, e * (w / 2 - 10), 0, 0, c); b(in_, h, 12, 0, 0, -f + 6, shade(c, -.2));
@@ -89,6 +89,7 @@ export function buildItem(it, cut) {
   else if (t === 'altar') { b(w, h * .4, d, 0, h * .6, 0, c, 8); b(w - 60, h * .6, d - 80, 0, 0, -40, shade(c, -.25)); const y = h; cyl(55, 70, 100, 0, y, 40, '#e8e3d6'); for (const i of [-20, 0, 20]) cyl(3, 3, 170, i, y + 90, 40, '#b3261e', 6); for (const s of [-1, 1]) { cyl(40, 55, 170, s * w * .34, y, -40, '#e8e3d6'); ball(70, s * w * .34, y + 230, -40, s < 0 ? '#e9b93c' : '#d9643c'); } b(w * .4, 260, 25, 0, y, -d / 2 + 60, '#c9973a'); }
   else if (t === 'shoe') { b(w, h - 60, d - 18, 0, 60, -9, shade(c, -.12)); b(w - 60, 60, d - 60, 0, 0, -20, dark); doors(2, 70, h - 90, d / 2 - 9, c); }
   else if (t === 'rug') { b(w, h, d, 0, 0, 0, c); b(w - 160, h + 2, d - 160, 0, 0, 0, shade(c, .35)); }
+  else if (t === 'cauvong') { b(w, 70, 70, 0, h - 70, 0, c, 10); const sh = mat(c, { transparent: true, opacity: .45, depthWrite: false }), n = Math.max(2, Math.round((h - 100) / 75)), k = (h - 100) / n; for (let i = 0; i < n; i++) b(w - 30, k, 6, 0, 30 + i * k, 0, i % 2 ? sh : shade(c, -.12)); b(w - 20, 30, 24, 0, 0, 0, shade(c, -.2), 8); }
   else if (t === 'curtain1') { const H = Math.min(h, cut), n = Math.max(4, Math.round(w * .24 / 34)); for (let i = 0; i < n; i++) cyl(34, 34, H, w / 2 - 34 - i * 34, 0, i % 2 ? 24 : -24, i % 2 ? c : shade(c, -.05), 10); if (H === h) b(w, 40, 40, 0, h - 20, 0, wood); }
   else if (t === 'micro') { b(w, h - 10, d - 20, 0, 10, -10, c, 8); b(w * .7, h - 60, 14, -w * .12, 35, d / 2 - 16, mat('#23212e', { roughness: .15 })); b(14, h - 90, 20, w * .24, 50, d / 2 - 6, steel()); b(w * .16, 34, 8, w * .38, h - 80, d / 2 - 17, '#15131f'); cyl(16, 16, 8, w * .38, 0, 0, steel(), 18).rotation.x = Math.PI / 2; g.children.at(-1).position.set(w * .38 / 1e3, .09, (d / 2 - 14) / 1e3); }
   else if (t === 'tranh') { // nhiều khung nhỏ xếp cụm, tranh trừu tượng tự vẽ; ẩn khi tường bị cắt thấp hơn tranh
@@ -108,7 +109,7 @@ export function buildItem(it, cut) {
   else if (t === 'shelf') { b(w, h, 15, 0, 0, -d / 2 + 8, shade(c, -.2)); for (const s of [-1, 1]) b(22, h, d, s * (w / 2 - 11), 0, 0, c); const n = Math.max(2, Math.round(h / 380)); const cs = [...PAL.art, '#e9e4da']; for (let i = 0; i <= n; i++) { const y = i * (h - 22) / n; b(w - 44, 22, d - 10, 0, y, 0, c); if (i < n && (i || it.z)) { let x = -w / 2 + 50, k = i; while (x < w / 2 - 80 - (i % 2) * w * .3) { const q = 28 + (k * 37 % 30); b(q, 190 + (k * 53 % 90), d * .6, x + q / 2, y + 22, -10, cs[k % 6]); x += q + 3; k++; } } } }
   else if (t === 'kit' || t === 'hob' || t === 'sink') {
     b(w, h - 130, d - 50, 0, 90, -25, shade(c, -.12)); b(w - 20, 90, d - 90, 0, 0, -45, dark); doors(Math.max(1, Math.round(w / 480)), 95, h - 145, d / 2 - 40, c); b(w, 40, d, 0, h - 40, 0, PAL.stone);
-    if (t === 'hob') { const x = w >= 1700 ? 120 : 0; b(600, 8, 470, x, h, 0, mat('#121019', { roughness: .15 })); for (const [p, q, r] of [[-150, 60, 105], [150, 60, 105], [0, -140, 70]]) cyl(r, r, 3, x + p, h + 8, q, '#55526b', 28); }
+    if (t === 'hob') { const x = w >= 1700 ? 120 : w > 700 && w < 1000 ? -(w / 2 - 360) : 0; b(600, 8, 470, x, h, 0, mat('#121019', { roughness: .15 })); for (const [p, q, r] of [[-150, 60, 105], [150, 60, 105], [0, -140, 70]]) cyl(r, r, 3, x + p, h + 8, q, '#55526b', 28); }
     if (t === 'sink') { const x = w * .1; b(660, 6, 450, x, h, 0, steel()); b(600, 4, 390, x, h + 5, 10, '#6d747c'); cyl(14, 14, 280, x, h, -d / 2 + 60, steel()); b(24, 22, 200, x, h + 270, -d / 2 + 150, steel()); }
   } else if (t === 'upper') { b(w, h, d - 18, 0, 0, -9, shade(c, -.12)); doors(Math.max(1, Math.round(w / 450)), 6, h - 12, d / 2 - 9, c); }
   else if (t === 'fridge') { b(w, h - 30, d - 50, 0, 30, -25, shade(c, -.2)); for (const s of [-1, 1]) { b(w / 2 - 5, h - 50, 46, s * w / 4, 40, d / 2 - 25, mat(c, { roughness: .35, metalness: .3 }), 10); b(18, h * .4, 24, s * 40, h * .35, d / 2 + 10, dark); } }
