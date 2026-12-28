@@ -4,14 +4,13 @@ import { W, D, WALLS, OPENINGS, ROOMS } from './data.js';
 import { PLANS } from './plans.js';
 import { buildItem, mat } from './build.js';
 import { drawNotes } from './notes.js';
-import { initElectric, updateLight, electricUI, pickPoint, info, pointInfo, tip, lite, airOn, stepAir } from './electric.js';
-import { PAL, PALS, setPal, tint } from './palettes.js';
+import { initElectric, updateLight, electricUI, pickPoint, info, pointInfo, tip, lite } from './electric.js';
+import { PAL, setPal } from './palettes.js';
+import { makeTour } from './tour.js';
 
 const $ = i => document.getElementById(i), all = s => [...document.querySelectorAll(s)];
 const area = p => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2e6;
-const fromHash = () => PLANS.find(p => '#' + p.id === location.hash);
-const isFull = () => S.id === 'a2';
-let S = fromHash() || PLANS.find(p => p.id === 'a2'), view = '3d', cut = 1200;
+const isFull = () => true, S = PLANS[0], cut = 1200; let view = '3d';
 
 // ---------- Cảnh ----------
 const stage = $('stage'), scene = new THREE.Scene();
@@ -54,7 +53,7 @@ const wipe = g => { for (const c of [...g.children]) { c.traverse(o => o.geometr
 const cutH = () => view === 'walk' ? S.H : Math.min(cut, S.H), alive = g => !g || g.split('&').every(q => q[0] === '!' ? S.removed.includes(q.slice(1)) : !S.removed.includes(q));
 
 const LED = mat('#fff1cf', { emissive: '#ffd98a', emissiveIntensity: .9 }), LED1 = mat('#fff0cf', { emissive: '#ffd98a', emissiveIntensity: .05 });
-function relight() { ready = true; updateLight({ view, H: S.H, removed: S.removed, alive, full: isFull(), hemi, sun, scene, bg: bgColor(), top: cutH() }); LED.emissiveIntensity = lite.on.has('dem2') || lite.on.has('ngu2') ? 1 : .05; LED1.emissiveIntensity = lite.on.has('dem1') || lite.on.has('hat1') ? 1.1 : .05; touch(); }
+function relight() { ready = true; updateLight({ view, H: S.H, removed: S.removed, alive, full: isFull(), hemi, sun, scene, bg: bgColor(), top: cutH(), items: S.items }); LED.emissiveIntensity = lite.on.has('dem2') || lite.on.has('ngu2') ? 1 : .05; LED1.emissiveIntensity = lite.on.has('dem1') || lite.on.has('hat1') ? 1.1 : .05; touch(); }
 function drawShell() {
   wipe(gShell); const h = cutH(); cap.color.set(view === 'walk' ? PAL.wall : '#4b3cab'); cap2.color.set(view === 'walk' ? PAL.wall : '#6a5fb0'); cap3.color.set(view === 'walk' ? PAL.wall : '#f2a51f');
   box(gShell, [0, 0, W, D], -200, -2, mat('#cdb796'));
@@ -85,36 +84,27 @@ function drawFloors() {
 }
 const objs = new Map();
 function drawItem(it) { const o = objs.get(it.id); if (o) { o.traverse(q => q.geometry?.dispose()); gItems.remove(o); } const g = buildItem(it, cutH()); objs.set(it.id, g); gItems.add(g); touch(); }
-function drawItems() { wipe(gItems); objs.clear(); S.items.forEach(drawItem); }
+function drawItems() { wipe(gItems); objs.clear(); S.items.forEach(drawItem); if (ready) relight(); }
 
 // ---------- Nhãn phòng ----------
 const lab = ROOMS.map(r => { const e = document.createElement('div'), n = document.createElement('div'), m = document.createElement('div'); e.className = 'rl'; n.textContent = r.name; m.textContent = area(r.p).toLocaleString('vi-VN', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' m²'; e.append(n, m); $('labels').append(e); return { e, p: new THREE.Vector3(r.at[0] / 1e3, .05, r.at[1] / 1e3) }; });
 
 // ---------- Chọn mặt bằng và góc nhìn ----------
 const press = (sel, k, v) => all(sel).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === v));
-let pal = 'xanh';
-function drawAll() {
-  const on = S.id === 'a2'; $('eplan').hidden = !on; $('tip').hidden = true; setPal(on && pal); wm.color.set(PAL.wall); leafM.color.set(PAL.wood); $('pals').hidden = !on; press('[data-m]', 'm', pal);
-  if (on) { S.items.forEach(i => tint(i, pal)); for (const r in S.floors) if (S.floors[r].startsWith('go')) S.floors[r] = PALS[pal].floor; }
-  drawShell(); drawFloors(); drawItems(); }
-function setPlan(id) { S = PLANS.find(p => p.id === id); press('[data-p]', 'p', id); if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); drawAll(); }
+function drawAll() { setPal('xanh'); wm.color.set(PAL.wall); leafM.color.set(PAL.wood); drawShell(); drawFloors(); drawItems(); }
 const keys = new Set(); let yaw = Math.PI, pitch = -.12;
-const HINT = { '3d': 'Kéo để xoay, cuộn hoặc chụm hai ngón để phóng.', '2d': 'Kéo để dời, cuộn hoặc chụm hai ngón để phóng.', walk: 'Kéo để nhìn quanh. Dùng phím W A S D hoặc các nút mũi tên để đi.' };
+const HINT = { '3d': 'Kéo để xoay, cuộn để phóng. Chạm tên phòng để bật tắt đèn.', '2d': 'Kéo để dời, cuộn để phóng. Chạm tên phòng để bật tắt đèn.', walk: 'Kéo để nhìn quanh. Dùng phím W A S D hoặc các nút mũi tên để đi.' };
 function setView(v) {
-  view = v; press('[data-v]', 'v', v); $('cuts').hidden = $('labels').hidden = v === 'walk'; $('pad').hidden = v !== 'walk'; oc.enabled = v === '3d'; pc.enabled = v === '2d'; keys.clear(); $('hint').textContent = HINT[v];
+  view = v; press('[data-v]', 'v', v); $('labels').hidden = v === 'walk'; $('pad').hidden = v !== 'walk'; oc.enabled = v === '3d'; pc.enabled = v === '2d'; keys.clear(); $('hint').textContent = HINT[v];
   if (v === 'walk') { walk.position.set(2.75, 1.55, 1.6); yaw = Math.PI + .12; pitch = -.12; } theme(); drawShell(); drawItems(); size();
 }
-all('[data-p]').forEach(b => b.onclick = () => setPlan(b.dataset.p)); all('[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
-for (const [k, p] of Object.entries(PALS)) { const b = document.createElement('button'); b.dataset.m = k; b.title = p.name; for (const c of ['wood', 'low', 'sofa', 'bed']) { const e = document.createElement('i'); e.style.background = p[c]; b.append(e); } const t = document.createElement('span'); t.textContent = p.name; b.append(t); b.onclick = () => { pal = k; drawAll(); }; $('pals').append(b); }
-all('[data-c]').forEach(b => b.onclick = () => { cut = +b.dataset.c; press('[data-c]', 'c', b.dataset.c); drawShell(); drawItems(); });
-$('home').onclick = () => { persp.position.set(cx + 4.6, 14.2, cz + 10.4); oc.target.set(cx + .1, 0, cz + .5); oc.update(); orth.zoom = 1; orth.position.set(cx, 30, cz); pc.target.set(cx, 0, cz); orth.updateProjectionMatrix(); pc.update(); touch(); };
+all('[data-v]').forEach(b => b.onclick = () => { tour.stop(); if (b.dataset.v === view) homeView(); setView(b.dataset.v); });
+function homeView() { persp.position.set(cx + 4.6, 14.2, cz + 10.4); oc.target.set(cx + .1, 0, cz + .5); oc.update(); orth.zoom = 1; orth.position.set(cx, 30, cz); pc.target.set(cx, 0, cz); orth.updateProjectionMatrix(); pc.update(); }
 let sw = 1, sh = 1; function size() { sw = stage.clientWidth || 1; sh = stage.clientHeight || 1; renderer.setSize(sw, sh); const a = sw / sh; persp.aspect = walk.aspect = a; persp.fov = a < 1.05 ? Math.min(64, 38 * 1.05 / a) : 38; const k = Math.max((D / 1e3 + 1.6) / 2, (W / 1e3 + 1) / 2 / a); Object.assign(orth, { left: -k * a, right: k * a, top: k, bottom: -k }); for (const c of [persp, walk, orth]) c.updateProjectionMatrix(); touch(); }
-if (stage.clientWidth < 1000) $('note').open = false;
 const ro = new ResizeObserver(size); ro.observe(stage);
 
-addEventListener('hashchange', () => { const p = fromHash(); if (p) setPlan(p.id); });
 let look = null; const cv = renderer.domElement;
-cv.addEventListener('pointerdown', e => { if (view === 'walk') { look = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); } });
+cv.addEventListener('pointerdown', e => { if (view === 'walk') { tour.pause(); look = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); } });
 cv.addEventListener('pointermove', e => { if (!look) return; yaw += (e.clientX - look[0]) * .004; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - look[1]) * .004)); look = [e.clientX, e.clientY]; touch(); });
 for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, () => { look = null; });
 // Bấm vào tủ thờ để kéo ngăn bày mâm cơm ra hoặc đẩy vào
@@ -141,12 +131,13 @@ function step(dt) {
   const blk = [...WALLS.filter(w => alive(w[4])), ...OPENINGS.filter(o => alive(o.g) && (o.t === 'rail' || o.t === 'hatch' || o.sill)).map(o => o.r), OPENINGS[0].r];
   const ok = (x, y) => !blk.some(r => x > r[0] - R && x < r[2] + R && y > r[1] - R && y < r[3] + R); let x = walk.position.x * 1e3, y = walk.position.z * 1e3; if (ok(x + dx, y)) x += dx; if (ok(x, y + dy)) y += dy; walk.position.set(x / 1e3, 1.55, y / 1e3);
 }
+const tour = makeTour({ $, cam: walk, getLook: () => [yaw, pitch], setLook: (a, b) => { yaw = a; pitch = b; }, enter: () => setView('walk') });
 let last = 0; const v3 = new THREE.Vector3();
 function draw() {
   const c = cam(); if (view === 'walk') walk.rotation.set(pitch, yaw, 0); renderer.render(scene, c);
   for (const o of lab) { v3.copy(o.p).project(c); o.e.style.transform = `translate(${(v3.x + 1) / 2 * sw}px,${(1 - v3.y) / 2 * sh}px) translate(${o.note ? "-100%" : "-50%"},-50%)`; o.e.style.visibility = v3.z < 1 ? '' : 'hidden'; }
 }
-renderer.setAnimationLoop(t => { const dt = Math.min(.05, (t - last) / 1e3); last = t; if (view === 'walk' && keys.size) { step(dt); dirty = true; } if (airOn()) { stepAir(t); dirty = true; } if (dirty) { dirty = false; draw(); } });
+renderer.setAnimationLoop(t => { const dt = Math.min(.05, (t - last) / 1e3); last = t; if (view === 'walk' && keys.size) { tour.pause(); step(dt); dirty = true; } if (tour.step(dt)) dirty = true; if (dirty) { dirty = false; draw(); } });
 
 
-const sync = electricUI({ $, change: relight, isFull }); setPlan(S.id); size(); sync();
+drawAll(); size(); electricUI({ $, change: relight, isFull, rooms: ROOMS.map((r, i) => ({ id: r.id, e: lab[i].e })) })();

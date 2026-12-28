@@ -79,6 +79,11 @@ export function buildItem(it, cut) {
     if (H > 2250) b(A, H - 2250, S, xa, 2250, zs, c);
     const y = 1100; cyl(50, 65, 95, xa, y, 20, '#e8e3d6'); for (const i of [-18, 0, 18]) cyl(3, 3, 150, xa + i, y + 85, 20, '#b3261e', 6); for (const s of [-1, 1]) { cyl(35, 48, 150, xa + s * A * .32, y, -50, '#e8e3d6'); ball(62, xa + s * A * .32, y + 200, -50, s < 0 ? '#e9b93c' : '#d9643c'); } b(A * .42, 260, 20, xa, y, zb + 60, '#c9973a');
   }
+  else if (t === 'hocac') { // hốc gỗ hở mặt trước ôm dàn lạnh; rộng trên 1,5 m thì có nan hai bên và đầu +x bo tròn như tủ rượu bên dưới
+    const long = w > 1500, R = long ? d : 0, L = w - R, x0 = -w / 2, xq = w / 2 - R, zb = -d / 2, dk = shade(c, -.14), op = Math.min(1120, w - 40);
+    b(w - (long ? 6 : 0), h, 12, 0, 0, zb + 6, dk); b(L, 26, d, x0 + L / 2, h - 26, 0, c); b(L, 18, d, x0 + L / 2, 0, 0, c); b(20, h, d, x0 + 10, 0, 0, c); if (!long) b(20, h, d, w / 2 - 10, 0, 0, c);
+    if (long) { quad(R, 26, xq, h - 26, zb, 1, c); quad(R, 18, xq, 0, zb, 1, c); for (let x = x0 + 40; x < xq; x += 46) if (Math.abs(x) > op / 2) b(20, h - 44, 24, x, 18, d / 2 - 14, c); for (let i = 1; i < 9; i++) { const g2 = i / 9 * Math.PI / 2; const o = b(20, h - 44, 24, xq + (R - 14) * Math.sin(g2), 18, zb + (R - 14) * Math.cos(g2), c); o.rotation.y = g2; } for (const e of [-1, 1]) b(20, h - 44, d - 20, e * op / 2, 18, -4, c); }
+  }
   else if (t === 'dlanh') { b(w, h - 60, d, 0, 60, 0, c, 30); b(w - 40, 70, d - 60, 0, 0, -20, shade(c, -.06), 16); b(w - 90, 12, 90, 0, 40, d / 2 - 50, '#c3c9ce'); b(w - 60, 26, 8, 0, 60, d / 2 - 2, shade(c, -.12)); b(46, 16, 4, w / 2 - 80, 150, d / 2 + 1, '#4fb0a5'); }
   else if (t === 'vachtv') { // vách phẳng tới trần, nan ở hai mép; kệ treo cách sàn 15 cm, đầu +x bo tròn
     const H = Math.min(h, cut), zb = -d / 2, R = d, L = w - R, x0 = -w / 2, xq = w / 2 - R, E = Math.min(330, w * .18), dk = shade(c, -.14);
