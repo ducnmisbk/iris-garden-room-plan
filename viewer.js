@@ -10,7 +10,7 @@ import { makeTour } from './tour.js';
 
 const $ = i => document.getElementById(i), all = s => [...document.querySelectorAll(s)];
 const area = p => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2e6;
-const isFull = () => true, S = PLANS[0], cut = 1200; let view = '3d';
+const isFull = () => true, S = PLANS[0]; let view = '3d', cut = 1200;
 
 // ---------- Cảnh ----------
 const stage = $('stage'), scene = new THREE.Scene();
@@ -53,7 +53,7 @@ const wipe = g => { for (const c of [...g.children]) { c.traverse(o => o.geometr
 const cutH = () => view === 'walk' ? S.H : Math.min(cut, S.H), alive = g => !g || g.split('&').every(q => q[0] === '!' ? S.removed.includes(q.slice(1)) : !S.removed.includes(q));
 
 const LED = mat('#fff1cf', { emissive: '#ffd98a', emissiveIntensity: .9 }), LED1 = mat('#fff0cf', { emissive: '#ffd98a', emissiveIntensity: .05 });
-function relight() { ready = true; updateLight({ view, H: S.H, removed: S.removed, alive, full: isFull(), hemi, sun, scene, bg: bgColor(), top: cutH(), items: S.items }); LED.emissiveIntensity = lite.on.has('dem2') || lite.on.has('ngu2') ? 1 : .05; LED1.emissiveIntensity = lite.on.has('dem1') || lite.on.has('hat1') ? 1.1 : .05; touch(); }
+function relight() { ready = true; updateLight({ view, H: S.H, removed: S.removed, alive, full: isFull(), hemi, sun, scene, bg: bgColor(), top: S.H, items: S.items }); LED.emissiveIntensity = lite.on.has('dem2') || lite.on.has('ngu2') ? 1 : .05; LED1.emissiveIntensity = lite.on.has('dem1') || lite.on.has('hat1') ? 1.1 : .05; touch(); }
 function drawShell() {
   wipe(gShell); const h = cutH(); cap.color.set(view === 'walk' ? PAL.wall : '#4b3cab'); cap2.color.set(view === 'walk' ? PAL.wall : '#6a5fb0'); cap3.color.set(view === 'walk' ? PAL.wall : '#f2a51f');
   box(gShell, [0, 0, W, D], -200, -2, mat('#cdb796'));
@@ -83,7 +83,7 @@ function drawFloors() {
   touch();
 }
 const objs = new Map();
-function drawItem(it) { const o = objs.get(it.id); if (o) { o.traverse(q => q.geometry?.dispose()); gItems.remove(o); } const g = buildItem(it, cutH()); objs.set(it.id, g); gItems.add(g); touch(); }
+function drawItem(it) { const o = objs.get(it.id); if (o) { o.traverse(q => q.geometry?.dispose()); gItems.remove(o); } const g = buildItem(it, it.t === 'wall' || it.t === 'walld' ? cutH() : S.H); objs.set(it.id, g); gItems.add(g); touch(); }
 function drawItems() { wipe(gItems); objs.clear(); S.items.forEach(drawItem); if (ready) relight(); }
 
 // ---------- Nhãn phòng ----------
@@ -95,10 +95,11 @@ function drawAll() { setPal('xanh'); wm.color.set(PAL.wall); leafM.color.set(PAL
 const keys = new Set(); let yaw = Math.PI, pitch = -.12;
 const HINT = { '3d': 'Kéo để xoay, cuộn để phóng. Chạm tên phòng để bật tắt đèn.', '2d': 'Kéo để dời, cuộn để phóng. Chạm tên phòng để bật tắt đèn.', walk: 'Kéo để nhìn quanh. Dùng phím W A S D hoặc các nút mũi tên để đi.' };
 function setView(v) {
-  view = v; press('[data-v]', 'v', v); $('labels').hidden = v === 'walk'; $('pad').hidden = v !== 'walk'; oc.enabled = v === '3d'; pc.enabled = v === '2d'; keys.clear(); $('hint').textContent = HINT[v];
+  view = v; press('[data-v]', 'v', v); $('cuts').hidden = $('labels').hidden = v === 'walk'; $('pad').hidden = v !== 'walk'; oc.enabled = v === '3d'; pc.enabled = v === '2d'; keys.clear(); $('hint').textContent = HINT[v];
   if (v === 'walk') { walk.position.set(2.75, 1.55, 1.6); yaw = Math.PI + .12; pitch = -.12; } theme(); drawShell(); drawItems(); size();
 }
 all('[data-v]').forEach(b => b.onclick = () => { tour.stop(); if (b.dataset.v === view) homeView(); setView(b.dataset.v); });
+all('[data-c]').forEach(b => b.onclick = () => { cut = +b.dataset.c; all('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); drawShell(); drawItems(); });
 function homeView() { persp.position.set(cx + 4.6, 14.2, cz + 10.4); oc.target.set(cx + .1, 0, cz + .5); oc.update(); orth.zoom = 1; orth.position.set(cx, 30, cz); pc.target.set(cx, 0, cz); orth.updateProjectionMatrix(); pc.update(); }
 let sw = 1, sh = 1; function size() { sw = stage.clientWidth || 1; sh = stage.clientHeight || 1; renderer.setSize(sw, sh); const a = sw / sh; persp.aspect = walk.aspect = a; persp.fov = a < 1.05 ? Math.min(64, 38 * 1.05 / a) : 38; const k = Math.max((D / 1e3 + 1.6) / 2, (W / 1e3 + 1) / 2 / a); Object.assign(orth, { left: -k * a, right: k * a, top: k, bottom: -k }); for (const c of [persp, walk, orth]) c.updateProjectionMatrix(); touch(); }
 const ro = new ResizeObserver(size); ro.observe(stage);
