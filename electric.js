@@ -4,14 +4,14 @@ import { W, D, WALLS, OPENINGS } from './data.js';
 
 export const GROUP_NAMES = { sanh: 'Sảnh', khach: 'Phòng khách', hat: 'Đèn hắt TV, tủ rượu, bàn thờ', bep: 'Bếp', hatbep: 'Đèn dưới tủ bếp', ngu1: 'Phòng ngủ 1', dem1: 'Đèn đêm phòng ngủ 1', ngu2: 'Phòng ngủ 2', dem2: 'Đèn gương, đèn đêm phòng ngủ 2', wc: 'Hai WC', lg: 'Hai lô gia' };
 export const SCENES = { 'Bật hết': ['sanh', 'khach', 'hat', 'bep', 'hatbep', 'ngu1', 'ngu2', 'wc', 'lg'], 'Tiếp khách': ['sanh', 'khach', 'hat', 'bep', 'hatbep'], 'Xem TV': ['hat', 'hatbep'], 'Đi ngủ': ['dem1', 'dem2'], 'Tắt hết': [] };
-// Downlight âm trần 7 W
+// Downlight âm trần 12 W, khoảng 1.150 lm mỗi đèn
 export const DOWN = {
-  sanh: [[2800, 750], [2800, 1700]],
-  khach: [[1500, 2950], [2550, 2950], [1500, 3900], [2550, 3900], [1500, 4850], [2550, 4850]],
-  bep: [[1400, 5900], [2600, 5900], [1400, 6750], [2600, 6750], [1450, 7400]],
-  ngu1: [[5000, 2650], [6100, 2650], [7250, 2650], [6950, 700], [6950, 1700], [5900, 1180]],
-  ngu2: [[4750, 5400], [5900, 5950], [4750, 6250], [6250, 6300], [4700, 7500]],
-  wc: [[1100, 800], [1100, 1650], [4550, 3950], [5900, 4150]],
+  sanh: [[2800, 1200]],
+  khach: [[1500, 3150], [2550, 3150], [1500, 4650], [2550, 4650]],
+  bep: [[1500, 6200], [2650, 6200], [1450, 7350]],
+  ngu1: [[4950, 2640], [6750, 2640], [7000, 1100], [5750, 1180]],
+  ngu2: [[4800, 5750], [6050, 6150], [4750, 7500]],
+  wc: [[1100, 1250], [4550, 3950], [5900, 4150]],
 };
 const OUT = [[2000, 8250], [7430, 6000]]; // đèn chống ẩm lô gia
 // Đèn hắt: [nhóm, x0, y0, x1, y1, độ mạnh]
@@ -59,7 +59,7 @@ const line = (x0, y0, x1, y1, w, n) => Array.from({ length: n }, (_, i) => [x0 +
 function build(alive, full) {
   const blocks = WALLS.filter(w => alive(w[4])).concat(OPENINGS.filter(o => alive(o.g) && (o.t === 'hatch' || o.main)).map(o => o.r));
   const down = r2 => .62 * (6.8 / (6.8 + r2)) ** 2 + .1 / (1 + r2 / 5), soft = r2 => 1 / (1 + r2 * 3), day = r2 => 1 / (1 + r2 / 2.2); const f = {};
-  for (const g in DOWN) f[g] = field(DOWN[g].map(p => [...p, 1]), blocks, down, 5500); f.lg = field(OUT.map(p => [...p, 1]), blocks, down, 4500);
+  for (const g in DOWN) f[g] = field(DOWN[g].map(p => [...p, 1.64]), blocks, down, 5500); f.lg = field(OUT.map(p => [...p, 1]), blocks, down, 4500);
   if (full) for (const g of ['hat', 'hatbep', 'dem1', 'dem2']) f[g] = field(STRIP.filter(s => s[0] === g).flatMap(s => line(s[1], s[2], s[3], s[4], s[5], 5)), blocks, soft, 3500);
   const half = full ? .45 : 1; // rèm cầu vồng và bếp che nửa cửa lô gia 1
   f.day = field([...line(720, 7690, 2075, 7690, .5 * half, 4), ...line(2075, 7690, 3430, 7690, .5, 4), ...line(4415, 8470, 6125, 8470, .6, 5), ...line(6790, 3900, 6790, 4600, .13, 2), ...line(7050, 3660, 7700, 3660, .28, 2), ...line(700, 8400, 3400, 8400, .8, 5), ...line(7300, 4300, 7300, 7900, .45, 5)], blocks, day, 9000);
@@ -86,7 +86,7 @@ export function updateLight({ view, H, removed, alive, full, hemi, sun, scene, b
   sun.intensity = n ? .1 : view === 'walk' ? .55 : 2.1; sun.color.set(n ? '#9fb4ff' : '#fff3dc'); scene.background = new THREE.Color(n ? (view === 'walk' ? '#0d1020' : '#1a1833') : bg);
   for (const G of [gLamp, gPlan]) for (const c of [...G.children]) { c.geometry?.dispose(); G.remove(c); if (c.isSprite) c.material.dispose(); }
   const put = (g, x, y) => {
-    if (view === 'walk') { const a = new THREE.Mesh(new THREE.CylinderGeometry(.062, .062, .012, 24), ring), b = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .014, 24), lite.on.has(g) ? bulbOn : bulbOff); a.position.set(x / 1e3, H / 1e3 - .005, y / 1e3); b.position.set(x / 1e3, H / 1e3 - .008, y / 1e3); gLamp.add(a, b); }
+    if (view === 'walk') { const a = new THREE.Mesh(new THREE.CylinderGeometry(.072, .072, .012, 24), ring), b = new THREE.Mesh(new THREE.CylinderGeometry(.055, .055, .014, 24), lite.on.has(g) ? bulbOn : bulbOff); a.position.set(x / 1e3, H / 1e3 - .005, y / 1e3); b.position.set(x / 1e3, H / 1e3 - .008, y / 1e3); gLamp.add(a, b); }
     else if (lite.plan) { const a = new THREE.Mesh(new THREE.CircleGeometry(.11, 24), dotE), b = new THREE.Mesh(new THREE.CircleGeometry(.085, 24), dot); for (const [m, o] of [[a, 20], [b, 21]]) { m.rotation.x = -Math.PI / 2; m.position.set(x / 1e3, .03, y / 1e3); m.renderOrder = o; gPlan.add(m); } }
   };
   for (const g in DOWN) for (const p of DOWN[g]) put(g, ...p); for (const p of OUT) put('lg', ...p);
@@ -105,7 +105,7 @@ export function electricUI({ $, change, isFull }) {
   const same = a => a.length === lite.on.size && a.every(x => lite.on.has(x));
   const bs = Object.entries(SCENES).map(([n, a]) => { const b = btn(n, () => { lite.on = new Set(a); sync(); }); b.a = a; sc.append(b); return b; });
   const bg = Object.entries(GROUP_NAMES).map(([g, n]) => { const b = btn('', () => { lite.on.has(g) ? lite.on.delete(g) : lite.on.add(g); sync(); }); b.append(mk('span', n), mk('i')); b.g = g; b.setAttribute('role', 'switch'); gr.append(b); return b; });
-  const n28 = Object.values(DOWN).flat().length, rows = [['#ffb52e', 'Downlight âm trần 7 W', n28]].concat(Object.entries(KIND).map(([k, v]) => [v[1], v[0], POINTS.filter(p => p[0] === k).length]));
+  const n28 = Object.values(DOWN).flat().length, rows = [['#ffb52e', 'Downlight âm trần 12 W', n28]].concat(Object.entries(KIND).map(([k, v]) => [v[1], v[0], POINTS.filter(p => p[0] === k).length]));
   for (const [c, n, q] of rows) { const li = mk('li'), i = mk('i'); i.style.background = c; li.append(i, mk('span', n), mk('b', String(q))); lg.append(li); }
   const h1 = mk('h3', 'Cảnh đèn'), h2 = mk('h3', 'Từng nhóm'), h3 = mk('h3', 'Ký hiệu sơ đồ điện'); const show = v => { box.hidden = !v; $('lbtn').setAttribute('aria-expanded', v); }, hd = mk('div'), x = btn('Đóng', () => { show(false); $('lbtn').focus(); }); hd.className = 'hd'; hd.append(mk('b', 'Đèn'), x); box.append(hd, h3, lg, h1, sc, h2, gr);
   // Đóng bằng nút, phím Esc, hoặc chạm vào mô hình khi khung nhìn hẹp
