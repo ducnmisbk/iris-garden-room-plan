@@ -14,6 +14,7 @@ const shade = (c, k) => '#' + new THREE.Color(c).lerp(new THREE.Color(k < 0 ? '#
 
 export function buildItem(it, cut) {
   const g = new THREE.Group(), { w, d, h, c, t } = it;
+  const fc = PAL.door || c; // màu cánh tủ
   const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, typeof m === 'string' ? mat(m) : m); o.position.set(x / 1e3, y / 1e3, z / 1e3); o.castShadow = !o.material.transparent; o.receiveShadow = true; g.add(o); return o; };
   // hộp: rộng, cao, sâu, tâm x, đáy y, tâm z
   const b = (W, H, D, x, y, z, m, r = 0) => add(r ? new RoundedBoxGeometry(W / 1e3, H / 1e3, D / 1e3, 3, Math.min(r, W / 2.01, H / 2.01, D / 2.01) / 1e3) : new THREE.BoxGeometry(W / 1e3, H / 1e3, D / 1e3), m, x, y + H / 2, z);
@@ -27,7 +28,7 @@ export function buildItem(it, cut) {
     b(w - 40, 210, d - 100, 0, 300, 30, '#f7f5f0', 60);
     b(w - 10, 225, d * .62, 0, 300, d * .19 - 15, c, 60); b(w - 10, 235, 200, 0, 300, -d * .14, shade(c, .55), 50);
     const n = w > 1300 ? 2 : 1, q = (w - 120) / n; for (let i = 0; i < n; i++) b(q - 60, 130, 400, (i - (n - 1) / 2) * q, 490, -d / 2 + 330, white, 60);
-  } else if (t === 'ward') { b(w, h, d - 20, 0, 0, -10, shade(c, -.2)); doors(Math.max(1, Math.round(w / 450)), 60, h - 80, d / 2 - 10, c); }
+  } else if (t === 'ward') { b(w, h, d - 20, 0, 0, -10, shade(c, -.2)); doors(Math.max(1, Math.round(w / 450)), 60, h - 80, d / 2 - 10, fc); }
   else if (t === 'tab') { b(w, h, d - 16, 0, 0, -8, shade(c, -.15)); b(w - 16, h / 2 - 30, 16, 0, 20, d / 2 - 8, c); b(w - 16, h / 2 - 12, 16, 0, h / 2, d / 2 - 8, c); cyl(60, 40, 30, 0, h, 0, steel()); cyl(20, 20, 180, 0, h + 20, 0, steel()); cyl(120, 80, 150, 0, h + 190, 0, mat('#fff1cf', { emissive: '#ffd98a', emissiveIntensity: .5 })); }
   else if (t === 'desk' || t === 'vanity') {
     b(w, 30, d, 0, h - 30, 0, c); b(30, h - 30, d - 30, -w / 2 + 25, 0, 0, white); b(Math.min(400, w * .35), h - 30, d - 30, w / 2 - Math.min(200, w * .175), 0, 0, white);
@@ -44,36 +45,36 @@ export function buildItem(it, cut) {
     const dd = d - 640; b(w, 35, dd, 0, h - 35, 0, c, 10); for (const i of [-1, 1]) for (const j of [-1, 1]) b(50, h - 35, 50, i * (w / 2 - 60), 0, j * (dd / 2 - 60), shade(c, -.25));
     const n = Math.max(1, Math.floor(w / 560)); for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const x = (i - (n - 1) / 2) * (w / n), z = s * (d / 2 - 215); b(420, 50, 400, x, 420, z, '#4d5375', 20); b(400, 360, 40, x, 470, s * (d / 2 - 22), '#4d5375', 18); for (const p of [-1, 1]) for (const r of [-1, 1]) cyl(12, 14, 420, x + p * 170, 0, z + r * 160, wood, 8); }
     cyl(90, 130, 60, 0, h, 0, white); ball(50, -20, h + 70, 10, '#e0a83c'); ball(48, 40, h + 72, -10, '#d9643c');
-  } else if (t === 'tv' || t === 'low') { b(w, h - 80, d - 16, 0, 80, -8, shade(c, -.1)); const n = Math.max(2, Math.round(w / 560)), q = w / n; for (let i = 0; i < n; i++) b(q - 8, h - 100, 16, -w / 2 + q * (i + .5), 90, d / 2 - 8, c); b(w - 60, 80, d - 60, 0, 0, -20, dark); if (t === 'tv') b(w * .74, w * .42, 40, 0, h + 180, -d / 2 + 40, mat('#15131f', { roughness: .2 })); }
+  } else if (t === 'tv' || t === 'low') { b(w, h - 80, d - 16, 0, 80, -8, shade(c, -.1)); const n = Math.max(2, Math.round(w / 560)), q = w / n; for (let i = 0; i < n; i++) b(q - 8, h - 100, 16, -w / 2 + q * (i + .5), 90, d / 2 - 8, fc); b(w - 60, 80, d - 60, 0, 0, -20, dark); if (t === 'tv') b(w * .74, w * .42, 40, 0, h + 180, -d / 2 + 40, mat('#15131f', { roughness: .2 })); }
   else if (t === 'tele') b(w, h, d, 0, 0, 0, mat(c, { roughness: .2 }), 8);
   else if (t === 'tvtho') { // bàn thờ ở đầu +x, TV ở phần còn lại, chung lưng ốp và chân kệ
     const A = Math.min(810, w * .4), T = w - A, H = Math.min(h, cut), xt = -w / 2 + T / 2, xa = w / 2 - A / 2, zb = -d / 2, lam = shade(c, -.18);
     b(w, H, 20, 0, 0, zb + 10, c); for (let x = -w / 2 + 40; x < -w / 2 + T - 20; x += 90) b(22, H, 16, x, 0, zb + 26, lam);
-    b(w, 70, 260, 0, 0, zb + 130, dark); b(T, 330, 300, xt, 70, zb + 150, shade(c, -.1)); const n = Math.max(2, Math.round(T / 600)); for (let i = 0; i < n; i++) b(T / n - 8, 310, 16, -w / 2 + T / n * (i + .5), 80, zb + 306, c);
+    b(w, 70, 260, 0, 0, zb + 130, dark); b(T, 330, 300, xt, 70, zb + 150, shade(c, -.1)); const n = Math.max(2, Math.round(T / 600)); for (let i = 0; i < n; i++) b(T / n - 8, 310, 16, -w / 2 + T / n * (i + .5), 80, zb + 306, fc);
     const tw = Math.min(1230, T - 200); b(tw, tw * .575, 40, xt, 800, zb + 60, mat('#15131f', { roughness: .2 }));
-    b(A, 1000, d - 16, xa, 70, -8, shade(c, -.1)); for (const s of [-1, 1]) b(A / 2 - 8, 960, 16, xa + s * A / 4, 80, d / 2 - 8, c); b(A, 30, d, xa, 1070, 0, shade(c, -.4));
+    b(A, 1000, d - 16, xa, 70, -8, shade(c, -.1)); for (const s of [-1, 1]) b(A / 2 - 8, 960, 16, xa + s * A / 4, 80, d / 2 - 8, fc); b(A, 30, d, xa, 1070, 0, shade(c, -.4));
     for (const s of [-1, 1]) b(25, H, s < 0 ? d : d * .7, xa + s * (A / 2 - 12), 0, s < 0 ? 0 : -d * .15, c); if (H > 2250) b(A, H - 2250, d, xa, 2250, 0, c);
     const y = 1100; cyl(50, 65, 95, xa, y, 20, '#e8e3d6'); for (const i of [-18, 0, 18]) cyl(3, 3, 150, xa + i, y + 85, 20, '#b3261e', 6); for (const s of [-1, 1]) { cyl(35, 48, 150, xa + s * A * .32, y, -50, '#e8e3d6'); ball(62, xa + s * A * .32, y + 200, -50, s < 0 ? '#e9b93c' : '#d9643c'); } b(A * .42, 260, 20, xa, y, zb + 60, '#c9973a');
   }
   else if (t === 'vitrine') { const n = Math.max(2, Math.round(w / 460)), q = w / n, H = Math.min(h, cut), bh = Math.min(800, h * .4), cs = ['#3f6b4a', '#7a2436', '#c9973a', '#4d5375', '#e9e4da'];
-    b(w, H, 14, 0, 0, -d / 2 + 7, shade(c, -.2)); b(w, bh, d - 16, 0, 0, -8, shade(c, -.1)); doors(n, 40, bh - 50, d / 2 - 8, c); for (let i = 0; i <= n; i++) b(20, H, d, -w / 2 + 10 + i * (w - 20) / n, 0, 0, c); if (H === h) b(w, 24, d, 0, h - 24, 0, c);
+    b(w, H, 14, 0, 0, -d / 2 + 7, shade(c, -.2)); b(w, bh, d - 16, 0, 0, -8, shade(c, -.1)); doors(n, 40, bh - 50, d / 2 - 8, fc); for (let i = 0; i <= n; i++) b(20, H, d, -w / 2 + 10 + i * (w - 20) / n, 0, 0, c); if (H === h) b(w, 24, d, 0, h - 24, 0, c);
     const m = Math.max(2, Math.round((h - bh) / 400)), sh = (h - bh) / m; for (let j = 0; j < m; j++) { const y = bh + j * sh; if (y > H) break; b(w - 20, 18, d - 10, 0, y, 0, c); if (y + 320 > H) continue; for (let i = 0; i < n; i++) for (let u = 0; u < 4; u++) { const x = -w / 2 + q * i + q * (u + 1) / 5, z = (i * 3 + j * 5 + u) % 5; if ((i + j) % 3 === 2) { if (u % 2) cyl(38, 26, 150, x, y + 18, 0, cs[(z + 2) % 5], 14); } else { cyl(32, 32, 190, x, y + 18, 0, cs[z], 12); cyl(12, 11, 90, x, y + 205, 0, cs[z], 8); } } } }
   else if (t === 'phan') { // đầu giường ở -z; tủ kín hoàn toàn, mọi cánh mở ra phía trước (+z)
     const C = 700, zc = -d / 2 + C / 2, zf = -d / 2 + C, L = d - C, zl = zf + L / 2, mw = w - 80, N = 600, dk = shade(c, -.15);
-    b(w, h, C - 18, 0, 0, zc - 9, dk); for (const e of [-1, 1]) b(20, h, C, e * (w / 2 - 10), 0, zc, c); b(w - 40, N - 4, 18, 0, 0, zf - 9, c);
+    b(w, h, C - 18, 0, 0, zc - 9, dk); for (const e of [-1, 1]) b(20, h, C, e * (w / 2 - 10), 0, zc, c); b(w - 40, N - 4, 18, 0, 0, zf - 9, fc);
     const n = Math.max(2, Math.round((w - 40) / 460)), q = (w - 40) / n, two = h > 2400, sp = 2150;
-    for (let i = 0; i < n; i++) for (const [y0, y1] of two ? [[N, sp], [sp, h]] : [[N, h]]) { const x = -w / 2 + 20 + q * (i + .5), hx = x + (i % 2 ? -1 : 1) * (q / 2 - 36); b(q - 6, y1 - y0 - 8, 18, x, y0 + 4, zf - 9, c); b(12, 180, 12, hx, y0 === N ? 1050 : y0 + 60, zf + 6, steel()); }
-    b(w - 60, 80, L - 60, 0, 0, zl - 30, dark); b(w, 230, L, 0, 80, zl, c, 6); for (let i = 0; i < 3; i++) { const q = (L - 60) / 3; b(8, 190, q - 10, -w / 2 - 3, 100, zf + 30 + q * (i + .5), shade(c, .15)); b(10, 14, 160, -w / 2 - 10, 240, zf + 30 + q * (i + .5), steel()); }
+    for (let i = 0; i < n; i++) for (const [y0, y1] of two ? [[N, sp], [sp, h]] : [[N, h]]) { const x = -w / 2 + 20 + q * (i + .5), hx = x + (i % 2 ? -1 : 1) * (q / 2 - 36); b(q - 6, y1 - y0 - 8, 18, x, y0 + 4, zf - 9, fc); b(12, 180, 12, hx, y0 === N ? 1050 : y0 + 60, zf + 6, steel()); }
+    b(w - 60, 80, L - 60, 0, 0, zl - 30, dark); b(w, 230, L, 0, 80, zl, c, 6); for (let i = 0; i < 3; i++) { const q = (L - 60) / 3; b(8, 190, q - 10, -w / 2 - 3, 100, zf + 30 + q * (i + .5), PAL.door || shade(c, .15)); b(10, 14, 160, -w / 2 - 10, 240, zf + 30 + q * (i + .5), steel()); }
     b(mw, 150, L - 40, 0, 310, zl, '#f7f5f0', 45); b(mw + 10, 162, L * .6, 0, 310, zf + L * .7 - 10, PAL.bed, 45); b(mw + 10, 170, 180, 0, 310, zf + L * .37, PAL.throw, 45); for (const s of [-1, 1]) b(mw * .405, 120, 400, s * mw * .242, 455, zf + 290, white, 55);
   }
   else if (t === 'tien') { // dưới: để đồ và ngăn kéo mỹ phẩm; giữa: gương trang điểm; trên: tủ kín
     const dk = shade(c, -.15), q = w / 2, f = d / 2, T = 900, M = 1750; b(w, 60, d - 50, 0, 0, -25, dark); b(w, h, 16, 0, 0, -f + 8, dk); for (const x of [-w / 2 + 9, w / 2 - 9]) b(18, h, d - 18, x, 0, -9, c); b(18, T - 32, d - 18, 0, 0, -9, dk); b(w, 18, d - 18, 0, h - 18, -9, c);
-    b(q - 8, 610, 18, -q / 2, 64, f - 9, c); for (let i = 0; i < 6; i++) b(q - 110, 10, 6, -q / 2, 290 + i * 45, f + 2, dk); b(160, 14, 16, -q / 2, 610, f + 8, steel());
-    b(q - 8, 610, 18, q / 2, 64, f - 9, c); b(12, 150, 14, 34, 450, f + 6, steel());
-    for (const e of [-1, 1]) { b(q - 8, 170, 18, e * q / 2, 684, f - 9, shade(c, .12)); b(140, 12, 16, e * q / 2, 765, f + 8, steel()); }
+    b(q - 8, 610, 18, -q / 2, 64, f - 9, fc); for (let i = 0; i < 6; i++) b(q - 110, 10, 6, -q / 2, 290 + i * 45, f + 2, shade(fc, -.15)); b(160, 14, 16, -q / 2, 610, f + 8, steel());
+    b(q - 8, 610, 18, q / 2, 64, f - 9, fc); b(12, 150, 14, 34, 450, f + 6, steel());
+    for (const e of [-1, 1]) { b(q - 8, 170, 18, e * q / 2, 684, f - 9, PAL.door || shade(c, .12)); b(140, 12, 16, e * q / 2, 765, f + 8, steel()); }
     b(w, 30, d, 0, T - 30, 0, '#f3f1ec'); b(w - 60, M - T - 40, 12, 0, T + 20, -f + 24, mat('#dcebf0', { roughness: .06, metalness: .35 })); for (const e of [-1, 1]) b(14, M - T - 60, 14, e * (w / 2 - 34), T + 30, -f + 36, mat('#fff1cf', { emissive: '#ffd98a', emissiveIntensity: .9 }));
     for (const [x, r, H, m] of [[-300, 22, 120, '#d9a3a0'], [-245, 16, 90, '#e9e4da'], [-200, 20, 60, '#c9973a'], [290, 24, 100, '#7c6fd0'], [240, 15, 70, '#d9643c']]) cyl(r, r, H, x, T, -90, m, 14);
-    b(w, h - M, d - 18, 0, M, -9, dk); for (const e of [-1, 1]) { b(q - 6, h - M - 8, 18, e * q / 2, M + 4, f - 9, c); b(12, 160, 14, e * 34, M + 60, f + 6, steel()); }
+    b(w, h - M, d - 18, 0, M, -9, dk); for (const e of [-1, 1]) { b(q - 6, h - M - 8, 18, e * q / 2, M + 4, f - 9, fc); b(12, 160, 14, e * 34, M + 60, f + 6, steel()); }
   }
   else if (t === 'upper2') { // hai tầng tới trần, máy hút mùi âm ở tầng dưới, thẳng bếp nấu
     const n = Math.max(1, Math.round(w / 430)), k = h / 2; b(w, h, d - 18, 0, 0, -9, shade(c, -.12)); doors(n, 6, k - 10, d / 2 - 9, c); doors(n, k + 4, k - 10, d / 2 - 9, c); b(700, 45, d + 12, w * .132, -2, 6, '#3a3550');
