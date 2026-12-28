@@ -43,8 +43,15 @@ export const OPENINGS = [
   {t:'rail', r:[595,8655,3500,8780]}, {t:'rail', r:[7085,8655,7505,8795]},
 ];
 
+export const GROUPS = {
+  bep:'Tường WC1 – bếp', wc1:'Tường và cửa WC1 – sảnh', pn1:'Tường và cửa phòng ngủ 1 – sảnh',
+  wc2t:'Tường WC2 – bếp', wc2b:'Tường WC2 – phòng ngủ 1', wc2n:'Tường và cửa WC2 – phòng ngủ 2', pn2:'Tường và cửa phòng ngủ 2 – phòng khách',
+  doi2:'Dời cửa phòng ngủ 2 về phía bếp',
+  mo2:'Cửa phòng ngủ 2 ra lô gia 2 (tường dày 250)',
+};
+
 export const ROOMS = [
-  {id:'khach', name:'Khách và bếp', floor:'go', at:[2150,4500], p:[[2105,250],[3500,250],[3500,7705],[250,7705],[250,2260],[2105,2260]]},
+  {id:'khach', name:'Khách và bếp', floor:'go', at:[2150,4000], p:[[2105,250],[3500,250],[3500,7705],[250,7705],[250,2260],[2105,2260]]},
   {id:'ngu1', name:'Phòng ngủ 1', floor:'go', at:[5500,2550], p:[[3640,250],[7800,250],[7800,3670],[6960,3670],[6960,3170],[3640,3170]]},
   {id:'ngu2', name:'Phòng ngủ 2', floor:'go', at:[4600,6300], p:[[3655,4820],[6835,4820],[6835,8480],[3895,8480],[3895,6700],[3655,6700]]},
   {id:'wc1', name:'WC 1', floor:'gach', at:[1350,1350], p:[[485,250],[1955,250],[1955,2120],[235,2120],[235,1445],[485,1445]]},
@@ -52,4 +59,15 @@ export const ROOMS = [
   {id:'lg1', name:'Lô gia 1', floor:'da', at:[2050,8250], p:[[595,7845],[3500,7845],[3500,8655],[595,8655]]},
   {id:'lg2', name:'Lô gia 2', floor:'da', at:[7430,6000], p:[[7085,3810],[7815,3810],[7815,8070],[7505,8070],[7505,8655],[7085,8655]]},
 ];
+
+// Ghi chú tường đã đổi. rows: dòng trong bảng; marks: nhãn trên mô hình [loại, x, y, chữ]. xay = xây thêm, mo = mở cửa, luu = lưu ý.
+export const NOTES = {
+  doi2: { rows: [
+    ['xay', 'Xây bịt cửa cũ của phòng ngủ 2: rộng 92 cm, cao 2,2 m, dày 15,5 cm.'],
+    ['mo', 'Mở cửa mới phía bếp: ô chờ rộng 82 cm, cao 2,2 m. Tâm cửa dịch 90 cm về phía lô gia 1.'],
+    ['luu', 'Tường liền giữa hai cửa phòng ngủ, chỗ đặt TV và bàn thờ, dài từ 1,82 m lên 2,77 m.'],
+    ['luu', 'Không đục vào khối tường dày 39,5 cm ngay cạnh cửa mới. Cần xác nhận kết cấu trước khi làm.'],
+  ], marks: [['xay', 3578, 5365, 'Xây bịt cửa cũ, 92 cm'], ['mo', 3578, 6260, 'Cửa mới, 82 cm']] },
+  mo2: { rows: [['mo', 'Đục cửa mới từ phòng ngủ 2 ra lô gia 2: rộng 70 cm, tường dày 25 cm. Cần xác nhận kết cấu.']], marks: [['mo', 6960, 5785, 'Cửa mới, 70 cm']] },
+};
 

@@ -14,6 +14,7 @@ Mở thẳng một mặt bằng bằng cách thêm `#trong`, `#ban-dau` hoặc `
 
 - `plans.js`: đồ đạc và tường đã dời của từng mặt bằng (đơn vị mm).
 - `data.js`: tường, cửa, phòng. `build.js`: hình khối đồ đạc. `viewer.js`: phần hiển thị.
+- `notes.js`: ghi chú tường đã đổi (nội dung nằm ở `NOTES` trong `data.js`).
 - `palettes.js`: ba bộ phối màu của phương án A2+.
 - Chiều cao trần 2,7 m, cao cửa và bậu cửa sổ là giả định, vì bản vẽ không ghi.
 

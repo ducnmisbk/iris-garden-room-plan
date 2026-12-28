@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { W, D, WALLS, OPENINGS, ROOMS } from './data.js';
 import { PLANS } from './plans.js';
 import { buildItem, mat } from './build.js';
+import { drawNotes } from './notes.js';
 import { PAL, PALS, setPal, tint } from './palettes.js';
 
 const $ = i => document.getElementById(i), all = s => [...document.querySelectorAll(s)];
@@ -42,7 +43,7 @@ function tex(kind) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / size, 1 / size); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 const fmat = {}; const floorMat = k => fmat[k] ??= new THREE.MeshStandardMaterial({ map: tex(k), roughness: .7, side: THREE.DoubleSide });
-const wm = mat('#f6f4ef', { roughness: .9 }), cap = mat('#4b3cab'), wallM = [wm, wm, cap, wm, wm, wm], cap2 = mat('#6a5fb0'), wallP = [wm, wm, cap2, wm, wm, wm];
+const wm = mat('#f6f4ef', { roughness: .9 }), cap = mat('#4b3cab'), wallM = [wm, wm, cap, wm, wm, wm], cap2 = mat('#6a5fb0'), wallP = [wm, wm, cap2, wm, wm, wm], cap3 = mat('#f2a51f'), wallN = [wm, wm, cap3, wm, wm, wm];
 for (const m of [wm, cap, cap2]) m.shadowSide = THREE.DoubleSide;
 const frame = mat('#3a3550'), leafM = mat('#b88a5b', { roughness: .74 }), gl = mat('#bfe3e6', { transparent: true, opacity: .32, roughness: .1, depthWrite: false });
 function box(p, r, y0, y1, m, ud) { if (y1 - y0 < 5) return; const o = new THREE.Mesh(new THREE.BoxGeometry((r[2] - r[0]) / 1e3, (y1 - y0) / 1e3, (r[3] - r[1]) / 1e3), m); o.position.set((r[0] + r[2]) / 2e3, (y0 + y1) / 2e3, (r[1] + r[3]) / 2e3); o.castShadow = m !== gl; o.receiveShadow = true; if (ud) o.userData = ud; p.add(o); return o; }
@@ -50,12 +51,13 @@ const wipe = g => { for (const c of [...g.children]) { c.traverse(o => o.geometr
 const cutH = () => view === 'walk' ? S.H : Math.min(cut, S.H), alive = g => !g || g.split('&').every(q => q[0] === '!' ? S.removed.includes(q.slice(1)) : !S.removed.includes(q));
 
 function drawShell() {
-  wipe(gShell); const h = cutH(); cap.color.set(view === 'walk' ? PAL.wall : '#4b3cab'); cap2.color.set(view === 'walk' ? PAL.wall : '#6a5fb0');
+  wipe(gShell); const h = cutH(); cap.color.set(view === 'walk' ? PAL.wall : '#4b3cab'); cap2.color.set(view === 'walk' ? PAL.wall : '#6a5fb0'); cap3.color.set(view === 'walk' ? PAL.wall : '#f2a51f');
   box(gShell, [0, 0, W, D], -200, -2, mat('#cdb796'));
-  for (const w of WALLS) if (alive(w[4])) box(gShell, w, 0, h, w[4] ? wallP : wallM, { g: w[4] || '-' });
+  for (const w of WALLS) if (alive(w[4])) box(gShell, w, 0, h, w[4]?.includes('!') ? wallN : w[4] ? wallP : wallM, { g: w[4] || '-' });
   for (const o of OPENINGS) {
     if (!alive(o.g)) continue; const [a, b, c, d] = o.r, ud = { g: o.g || '-' }, hor = c - a > d - b, wmm = o.g ? wallP : wallM;
     if (o.t === 'rail') { box(gShell, o.r, 0, 150, wmm, ud); const m = hor ? [a, (b + d) / 2 - 20, c, (b + d) / 2 + 20] : o.r; box(gShell, m, 1060, 1100, frame, ud); box(gShell, [m[0], m[1] + 14, m[2], m[3] - 14], 150, 1060, gl, ud); continue; }
+    if (o.g?.includes('!') && view !== 'walk') box(gShell, o.r, 0, 12, mat('#1d9e75'), ud);
     if (o.sill) box(gShell, o.r, 0, Math.min(o.sill, h), wmm, ud);
     if (h > o.head) box(gShell, o.r, o.head, h, wmm, ud);
     const top = Math.min(o.head, h);
@@ -67,6 +69,7 @@ function drawShell() {
         box(gShell, R(p0, p1, 5), o.sill, top, gl, ud); box(gShell, R(p0, p0 + 45, 18), o.sill, top, frame, ud); box(gShell, R(p1 - 45, p1, 18), o.sill, top, frame, ud); box(gShell, R(p0, p1, 18), o.sill, o.sill + 45, frame, ud); if (h >= o.head) box(gShell, R(p0, p1, 18), o.head - 45, o.head, frame, ud); }
     }
   }
+  drawNotes({ V3: THREE.Vector3, labels: $('labels'), lab, removed: S.removed, top: h, box: $('note'), list: $('nlist') }); if (view === 'walk') $('note').hidden = true;
   if (view === 'walk') { const o = box(gShell, [0, 0, W, D], S.H, S.H + 60, new THREE.MeshBasicMaterial({ color: '#efecf3' })); o.castShadow = false; }
   touch();
 }
@@ -101,6 +104,7 @@ for (const [k, p] of Object.entries(PALS)) { const b = document.createElement('b
 all('[data-c]').forEach(b => b.onclick = () => { cut = +b.dataset.c; press('[data-c]', 'c', b.dataset.c); drawShell(); drawItems(); });
 $('home').onclick = () => { persp.position.set(cx + 4.6, 14.2, cz + 10.4); oc.target.set(cx + .1, 0, cz + .5); oc.update(); orth.zoom = 1; orth.position.set(cx, 30, cz); pc.target.set(cx, 0, cz); orth.updateProjectionMatrix(); pc.update(); touch(); };
 let sw = 1, sh = 1; function size() { sw = stage.clientWidth || 1; sh = stage.clientHeight || 1; renderer.setSize(sw, sh); const a = sw / sh; persp.aspect = walk.aspect = a; persp.fov = a < 1.05 ? Math.min(64, 38 * 1.05 / a) : 38; const k = Math.max((D / 1e3 + 1.6) / 2, (W / 1e3 + 1) / 2 / a); Object.assign(orth, { left: -k * a, right: k * a, top: k, bottom: -k }); for (const c of [persp, walk, orth]) c.updateProjectionMatrix(); touch(); }
+if (stage.clientWidth < 1000) $('note').open = false;
 const ro = new ResizeObserver(size); ro.observe(stage);
 
 addEventListener('hashchange', () => { const p = fromHash(); if (p) setPlan(p.id); });
@@ -120,7 +124,7 @@ function step(dt) {
 let last = 0; const v3 = new THREE.Vector3();
 function draw() {
   const c = cam(); if (view === 'walk') walk.rotation.set(pitch, yaw, 0); renderer.render(scene, c);
-  for (const o of lab) { v3.copy(o.p).project(c); o.e.style.transform = `translate(${(v3.x + 1) / 2 * sw}px,${(1 - v3.y) / 2 * sh}px) translate(-50%,-50%)`; o.e.style.visibility = v3.z < 1 ? '' : 'hidden'; }
+  for (const o of lab) { v3.copy(o.p).project(c); o.e.style.transform = `translate(${(v3.x + 1) / 2 * sw}px,${(1 - v3.y) / 2 * sh}px) translate(${o.note ? "-100%" : "-50%"},-50%)`; o.e.style.visibility = v3.z < 1 ? '' : 'hidden'; }
 }
 renderer.setAnimationLoop(t => { const dt = Math.min(.05, (t - last) / 1e3); last = t; if (view === 'walk' && keys.size) { step(dt); dirty = true; } if (dirty) { dirty = false; draw(); } });
 
