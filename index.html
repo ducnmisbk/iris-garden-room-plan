@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Iris Garden 3D</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b1730);--ink:light-dark(#201a3d,#f1eefc);--stage:light-dark(#8d81d6,#2b2350);--accent:#ffcb3d;--act:light-dark(#4b3cab,#b3a7ff);--on:light-dark(#ffffff,#1b1730);--line:light-dark(#dcd8ec,#3a3459)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 14px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;font-weight:800;margin:0 auto 0 0;line-height:1.1}
+button{font:inherit;font-size:14px;font-weight:500;color:inherit;cursor:pointer;border:0;background:var(--bg);border-radius:8px;padding:6px 12px;min-height:40px}
+button:hover{color:var(--act)}button[aria-pressed=true]{background:var(--act);color:var(--on)}:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.bar{display:flex;gap:4px}#stage{position:relative;background:var(--stage);overflow:hidden;touch-action:none}
+#stage canvas{display:block;position:absolute;inset:0}#stage .bar{position:absolute;left:12px;padding:4px;background:var(--bg);border-radius:12px;z-index:3}
+#views{top:12px}#cuts{bottom:12px}
+#labels>*{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;z-index:1}
+.rl{font-weight:600;font-size:13px;line-height:1.25;text-align:center;color:#201a3d;background:#ffffffd9;border-radius:7px;padding:3px 8px}
+#pad{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,48px);gap:4px;z-index:3}#pad button{min-height:48px;padding:0;font-size:18px;touch-action:none}
+#hint{position:absolute;right:12px;top:12px;max-width:min(300px,45%);background:#201a3de0;color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;z-index:2}
+#load{position:absolute;inset:0;display:grid;place-content:center;color:#fff;font-weight:600;text-align:center;padding:24px}
+@media(max-width:640px){#hint,.rl :last-child{display:none}.rl{font-size:12px;padding:1px 5px}h1{font-size:17px;width:100%}button{padding:6px 9px;font-size:13px}#plans{width:100%}#plans button{flex:1}}
+</style>
+</head>
+<body>
+<header><h1>Iris Garden 3D</h1><div class="bar" id="plans"><button data-p="trong" aria-pressed="false">Gốc, không đồ</button><button data-p="ban-dau" aria-pressed="false">Ban đầu, có đồ</button><button data-p="a2" aria-pressed="true">Phương án A2+</button></div></header>
+<main id="stage" aria-label="Mô hình 3D căn hộ">
+  <div id="load">Đang dựng mô hình 3D…</div>
+  <div class="bar" id="views"><button data-v="3d" aria-pressed="true">3D</button><button data-v="2d" aria-pressed="false">Mặt bằng</button><button data-v="walk" aria-pressed="false">Đi trong nhà</button></div>
+  <div class="bar" id="cuts"><button data-c="1200" aria-pressed="true">Cắt tường</button><button data-c="9999" aria-pressed="false">Tường đủ cao</button><button id="home">Về góc đầu</button></div>
+  <div id="hint">Kéo để xoay, cuộn hoặc chụm hai ngón để phóng.</div>
+  <div id="pad" hidden><span></span><button data-k="KeyW" aria-label="Tiến">↑</button><span></span><button data-k="KeyA" aria-label="Sang trái">←</button><button data-k="KeyS" aria-label="Lùi">↓</button><button data-k="KeyD" aria-label="Sang phải">→</button></div>
+  <div id="labels"></div>
+</main>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js","three/addons/geometries/RoundedBoxGeometry.js":"./vendor/RoundedBoxGeometry.js"}}</script>
+<script type="module" src="./viewer.js"></script>
+</body>
+</html>
