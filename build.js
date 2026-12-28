@@ -58,14 +58,11 @@ export function buildItem(it, cut) {
   else if (t === 'vitrine') { const n = Math.max(2, Math.round(w / 460)), q = w / n, H = Math.min(h, cut), bh = Math.min(800, h * .4), cs = ['#3f6b4a', '#7a2436', '#c9973a', '#4d5375', '#e9e4da'];
     b(w, H, 14, 0, 0, -d / 2 + 7, shade(c, -.2)); b(w, bh, d - 16, 0, 0, -8, shade(c, -.1)); doors(n, 40, bh - 50, d / 2 - 8, c); for (let i = 0; i <= n; i++) b(20, H, d, -w / 2 + 10 + i * (w - 20) / n, 0, 0, c); if (H === h) b(w, 24, d, 0, h - 24, 0, c);
     const m = Math.max(2, Math.round((h - bh) / 400)), sh = (h - bh) / m; for (let j = 0; j < m; j++) { const y = bh + j * sh; if (y > H) break; b(w - 20, 18, d - 10, 0, y, 0, c); if (y + 320 > H) continue; for (let i = 0; i < n; i++) for (let u = 0; u < 4; u++) { const x = -w / 2 + q * i + q * (u + 1) / 5, z = (i * 3 + j * 5 + u) % 5; if ((i + j) % 3 === 2) { if (u % 2) cyl(38, 26, 150, x, y + 18, 0, cs[(z + 2) % 5], 14); } else { cyl(32, 32, 190, x, y + 18, 0, cs[z], 12); cyl(12, 11, 90, x, y + 205, 0, cs[z], 8); } } } }
-  else if (t === 'phan') { // đầu giường ở -z; hốc đầu giường và mọi cánh tủ đều mở ra phía trước (+z)
-    const C = 700, zc = -d / 2 + C / 2, zf = -d / 2 + C, L = d - C, zl = zf + L / 2, mw = w - 80, N = 1200, dk = shade(c, -.15);
-    b(w, 560, C, 0, 0, zc, dk); b(w, N - 560, C - 280, 0, 560, zc - 140, shade(c, .22)); for (const e of [-1, 1]) b(20, h, C, e * (w / 2 - 10), 0, zc, c); b(w - 40, 24, 280, 0, 560, zf - 140, c); b(20, N - 584, 270, 0, 584, zf - 145, c);
-    const n = Math.max(2, Math.round((w - 40) / 460)), q = (w - 40) / n, two = h > 2400, sp = two ? 2150 : h; b(w - 40, h - N, C - 18, 0, N, zc - 9, dk);
-    for (let i = 0; i < n; i++) for (const [y0, y1] of two ? [[N, sp], [sp, h]] : [[N, h]]) { const x = -w / 2 + 20 + q * (i + .5), hx = x + (i % 2 ? -1 : 1) * (q / 2 - 36); b(q - 6, y1 - y0 - 8, 18, x, y0 + 4, zf - 9, c); b(12, 180, 12, hx, y0 + 60, zf + 6, steel()); }
-    b(w - 80, 8, 14, 0, N - 10, zf - 40, mat('#fff1cf', { emissive: '#ffd98a', emissiveIntensity: .9 }));
-    for (const e of [-1, 1]) { const x = e * (w / 2 - 150); cyl(45, 35, 25, x, 584, zf - 140, steel()); cyl(75, 50, 130, x, 640, zf - 140, mat('#fff1cf', { emissive: '#ffd98a', emissiveIntensity: .5 })); } for (let i = 0; i < 4; i++) b(28, 170 + i * 12, 130, 140 + i * 32, 584, zf - 170, PAL.art[i]);
-    for (const e of [-1, 1]) b(mw / 2 - 10, 150, 45, e * mw / 4, 440, zf + 22, PAL.pad, 20);
+  else if (t === 'phan') { // đầu giường ở -z; tủ kín hoàn toàn, mọi cánh mở ra phía trước (+z)
+    const C = 700, zc = -d / 2 + C / 2, zf = -d / 2 + C, L = d - C, zl = zf + L / 2, mw = w - 80, N = 600, dk = shade(c, -.15);
+    b(w, h, C - 18, 0, 0, zc - 9, dk); for (const e of [-1, 1]) b(20, h, C, e * (w / 2 - 10), 0, zc, c); b(w - 40, N - 4, 18, 0, 0, zf - 9, c);
+    const n = Math.max(2, Math.round((w - 40) / 460)), q = (w - 40) / n, two = h > 2400, sp = 2150;
+    for (let i = 0; i < n; i++) for (const [y0, y1] of two ? [[N, sp], [sp, h]] : [[N, h]]) { const x = -w / 2 + 20 + q * (i + .5), hx = x + (i % 2 ? -1 : 1) * (q / 2 - 36); b(q - 6, y1 - y0 - 8, 18, x, y0 + 4, zf - 9, c); b(12, 180, 12, hx, y0 === N ? 1050 : y0 + 60, zf + 6, steel()); }
     b(w - 60, 80, L - 60, 0, 0, zl - 30, dark); b(w, 230, L, 0, 80, zl, c, 6); for (let i = 0; i < 3; i++) { const q = (L - 60) / 3; b(8, 190, q - 10, -w / 2 - 3, 100, zf + 30 + q * (i + .5), shade(c, .15)); b(10, 14, 160, -w / 2 - 10, 240, zf + 30 + q * (i + .5), steel()); }
     b(mw, 150, L - 40, 0, 310, zl, '#f7f5f0', 45); b(mw + 10, 162, L * .6, 0, 310, zf + L * .7 - 10, PAL.bed, 45); b(mw + 10, 170, 180, 0, 310, zf + L * .37, PAL.throw, 45); for (const s of [-1, 1]) b(mw * .405, 120, 400, s * mw * .242, 455, zf + 290, white, 55);
   }
