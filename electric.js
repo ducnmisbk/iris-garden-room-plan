@@ -31,6 +31,9 @@ export const POINTS = [
   ['o', 6040, 8466, 700, 'Đầu giường phòng ngủ 2, phía cửa sổ'], ['o', 6230, 6682, 700, 'Đầu giường phòng ngủ 2, phía ngoài, kèm công tắc'], ['o', 3908, 7585, 1100, 'Chân giường phòng ngủ 2, dự phòng TV'], ['o', 3690, 5100, 1150, 'Tủ góc phòng ngủ 2, máy sấy tóc'], ['o', 6650, 4835, 500, 'Cạnh sofa phòng ngủ 2, dưới giá sách'], ['o', 7098, 5200, 1300, 'Lô gia 2, có nắp che'],
   ['r', 262, 5728, 1950, 'Tủ lạnh'], ['r', 300, 6745, 500, 'Bếp từ, chờ dây công suất lớn'], ['r', 262, 7250, 1150, 'Lò vi sóng'], ['r', 1942, 560, 1900, 'Bình nóng lạnh WC1'], ['r', 3655, 3600, 1900, 'Bình nóng lạnh WC2'], ['r', 608, 7960, 1200, 'Máy giặt lô gia 1, có nắp che'], ['r', 7800, 7350, 1900, 'Cục nóng điều hòa'],
 ];
+// Phòng ngủ 2 phương án 2: các điểm dời theo giường, tủ (khóa = tọa độ ở phương án 1)
+const MOVE = { '6040,8466': ['o', 6560, 8466, 700, 'Đầu giường phòng ngủ 2, phía cửa sổ'], '6230,6682': ['o', 6560, 6702, 700, 'Đầu giường phòng ngủ 2, gắn hông tủ áo, kèm công tắc'], '3908,7585': ['o', 3908, 7585, 1250, 'Sau TV phòng ngủ 2: 3 ổ và mạng'], '6650,4835': ['o', 5900, 4835, 400, 'Cạnh sofa đơn phòng ngủ 2'] };
+export const isB = items => items.some(i => i.t === 'phanb');
 const KIND = { o: ['Ổ cắm', '#185fa5'], r: ['Đường dây riêng', '#d85a30'], c: ['Công tắc', '#5f5a78'], t: ['Tủ điện', '#201a3d'], a: ['Dàn lạnh điều hòa', '#0f8f7f'] };
 export const lite = { night: false, plan: false, on: new Set() };
 const AIR = { khach: 'phòng khách, khoảng 18.000 BTU', ngu1: 'phòng ngủ 1, khoảng 9.000 BTU', ngu2: 'phòng ngủ 2, khoảng 9.000 BTU' };
@@ -96,7 +99,7 @@ export function updateLight({ view, H, removed, alive, full, hemi, sun, scene, b
   if (full) {
     for (const [g, ax, at, a, b, z0, zt, kind, s] of GLOW) { const z1 = g === 'hat' || g === 'hat1' ? Math.min(zt, top) : zt; if (!lite.on.has(g) || z1 - z0 < 100) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry((b - a) / 1e3, (z1 - z0) / 1e3), glowM[kind]); if (ax === 'x') { m.rotation.y = s * Math.PI / 2; m.position.set(at / 1e3, (z0 + z1) / 2e3, (a + b) / 2e3); } else m.position.set((a + b) / 2e3, (z0 + z1) / 2e3, at / 1e3); gLamp.add(m); }
     glowM.top.opacity = glowM.mid.opacity = n ? .75 : .3;
-    if (lite.plan) for (const [t, x, y, z, name] of [...POINTS, ...Object.entries(units).map(([g, i]) => ['a', i.x, i.y, i.z + 150, 'Dàn lạnh ' + AIR[g]])]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: icons[t], depthTest: view === 'walk' })); const q = view === 'walk' ? .1 : .19; s.scale.set(q, q, 1); s.position.set(x / 1e3, z / 1e3, y / 1e3); s.renderOrder = 30; s.userData.point = { t, z, name }; gPlan.add(s); }
+    if (lite.plan) for (const [t, x, y, z, name] of [...POINTS.map(p => isB(items) && MOVE[p[1] + ',' + p[2]] || p), ...Object.entries(units).map(([g, i]) => ['a', i.x, i.y, i.z + 150, 'Dàn lạnh ' + AIR[g]])]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: icons[t], depthTest: view === 'walk' })); const q = view === 'walk' ? .1 : .19; s.scale.set(q, q, 1); s.position.set(x / 1e3, z / 1e3, y / 1e3); s.renderOrder = 30; s.userData.point = { t, z, name }; gPlan.add(s); }
   }
 }
 export const pickPoint = ray => lite.plan ? ray.intersectObjects(gPlan.children.filter(c => c.isSprite), false)[0]?.object.userData.point : null;

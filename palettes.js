@@ -8,5 +8,5 @@ const BASE = { door: null, wall: '#f6f4ef', wood: '#b88a5b', stone: '#4b4a57', b
 export const PAL = { ...BASE };
 export const setPal = id => Object.assign(PAL, BASE, PALS[id] || {});
 const ROLE = { sofa: 'sofa', arm: 'sofa', rug: 'rug', curtain: 'curtain', curtain1: 'curtain', cauvong: 'curtain', upper: 'cab', upper2: 'cab', hoclanh: 'cab', shoe: 'cab', kit: 'low', hob: 'low', sink: 'low', bed: 'bed', bed1: 'bed', tranh: 'wood' };
-for (const t of ['phan', 'tien', 'tvtho', 'hocac', 'vachtv', 'vitrine', 'shelf', 'low', 'tv', 'ward', 'coffee', 'tab', 'desk', 'vanity', 'dining', 'lava']) ROLE[t] = 'wood';
+for (const t of ['phan', 'phanb', 'tuao', 'tvtreo', 'tien', 'tvtho', 'hocac', 'vachtv', 'vitrine', 'shelf', 'low', 'tv', 'ward', 'coffee', 'tab', 'desk', 'vanity', 'dining', 'lava']) ROLE[t] = 'wood';
 export const tint = (i, id) => { const p = PALS[id], r = ROLE[i.t]; if (p && r) i.c = p[r]; return i; };

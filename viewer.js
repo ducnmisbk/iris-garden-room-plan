@@ -4,13 +4,13 @@ import { W, D, WALLS, OPENINGS, ROOMS } from './data.js';
 import { PLANS } from './plans.js';
 import { buildItem, mat } from './build.js';
 import { drawNotes } from './notes.js';
-import { initElectric, updateLight, electricUI, pickPoint, info, pointInfo, tip, lite } from './electric.js';
+import { initElectric, updateLight, electricUI, pickPoint, info, pointInfo, tip, lite, isB } from './electric.js';
 import { PAL, setPal } from './palettes.js';
 import { makeTour } from './tour.js';
 
 const $ = i => document.getElementById(i), all = s => [...document.querySelectorAll(s)];
 const area = p => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2e6;
-const isFull = () => true, S = PLANS[0]; let view = '3d', cut = 1200;
+const isFull = () => true; let S = PLANS[0], view = '3d', cut = 1200;
 
 // ---------- Cảnh ----------
 const stage = $('stage'), scene = new THREE.Scene();
@@ -91,6 +91,7 @@ const lab = ROOMS.map(r => { const e = document.createElement('div'), n = docume
 
 // ---------- Chọn mặt bằng và góc nhìn ----------
 const press = (sel, k, v) => all(sel).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === v));
+all('[data-b]').forEach(b => b.onclick = () => { S = PLANS.find(p => p.id === b.dataset.b); all('[data-b]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('tip').hidden = true; drawAll(); tour.refresh(); });
 function drawAll() { setPal('xanh'); wm.color.set(PAL.wall); leafM.color.set(PAL.wood); drawShell(); drawFloors(); drawItems(); }
 const keys = new Set(); let yaw = Math.PI, pitch = -.12;
 const HINT = { '3d': 'Kéo để xoay, cuộn để phóng. Chạm tên phòng để bật tắt đèn.', '2d': 'Kéo để dời, cuộn để phóng. Chạm tên phòng để bật tắt đèn.', walk: 'Kéo để nhìn quanh. Dùng phím W A S D hoặc các nút mũi tên để đi.' };
@@ -132,7 +133,7 @@ function step(dt) {
   const blk = [...WALLS.filter(w => alive(w[4])), ...OPENINGS.filter(o => alive(o.g) && (o.t === 'rail' || o.t === 'hatch' || o.sill)).map(o => o.r), OPENINGS[0].r];
   const ok = (x, y) => !blk.some(r => x > r[0] - R && x < r[2] + R && y > r[1] - R && y < r[3] + R); let x = walk.position.x * 1e3, y = walk.position.z * 1e3; if (ok(x + dx, y)) x += dx; if (ok(x, y + dy)) y += dy; walk.position.set(x / 1e3, 1.55, y / 1e3);
 }
-const tour = makeTour({ $, cam: walk, getLook: () => [yaw, pitch], setLook: (a, b) => { yaw = a; pitch = b; }, enter: () => setView('walk') });
+const tour = makeTour({ $, cam: walk, getLook: () => [yaw, pitch], setLook: (a, b) => { yaw = a; pitch = b; }, enter: () => setView('walk'), alt: () => isB(S.items) });
 let last = 0; const v3 = new THREE.Vector3();
 function draw() {
   const c = cam(); if (view === 'walk') walk.rotation.set(pitch, yaw, 0); renderer.render(scene, c);

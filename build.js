@@ -84,6 +84,17 @@ export function buildItem(it, cut) {
     b(w - (long ? 6 : 0), h, 12, 0, 0, zb + 6, dk); b(L, 26, d, x0 + L / 2, h - 26, 0, c); b(L, 18, d, x0 + L / 2, 0, 0, c); b(20, h, d, x0 + 10, 0, 0, c); if (!long) b(20, h, d, w / 2 - 10, 0, 0, c);
     if (long) { quad(R, 26, xq, h - 26, zb, 1, c); quad(R, 18, xq, 0, zb, 1, c); for (let x = x0 + 40; x < xq; x += 46) if (Math.abs(x) > op / 2) b(20, h - 44, 24, x, 18, d / 2 - 14, c); for (let i = 1; i < 9; i++) { const g2 = i / 9 * Math.PI / 2; const o = b(20, h - 44, 24, xq + (R - 14) * Math.sin(g2), 18, zb + (R - 14) * Math.cos(g2), c); o.rotation.y = g2; } for (const e of [-1, 1]) b(20, h - 44, d - 20, e * op / 2, 18, -4, c); }
   }
+  else if (t === 'phanb') { // giường phản không tủ, tấm tựa đầu mỏng ở -z
+    const hb = 60, L = d - hb, zf = -d / 2 + hb, zl = zf + L / 2, mw = w - 80;
+    b(w, h, hb - 25, 0, 0, -d / 2 + (hb - 25) / 2, c); for (let i = 0; i < 3; i++) b(w / 3 - 10, h - 480, 40, (i - 1) * w / 3, 470, zf - 8, PAL.pad, 18);
+    b(w - 60, 80, L - 60, 0, 0, zl - 30, dark); b(w, 230, L, 0, 80, zl, c, 6); for (let i = 0; i < 3; i++) { const q = (L - 60) / 3; b(8, 190, q - 10, -w / 2 - 3, 100, zf + 30 + q * (i + .5), PAL.door || shade(c, .15)); b(10, 14, 160, -w / 2 - 10, 240, zf + 30 + q * (i + .5), steel()); }
+    b(mw, 150, L - 40, 0, 310, zl, '#f7f5f0', 45); b(mw + 10, 162, L * .6, 0, 310, zf + L * .7 - 10, PAL.bed, 45); b(mw + 10, 170, 180, 0, 310, zf + L * .37, PAL.throw, 45); for (const s of [-1, 1]) b(mw * .405, 120, 400, s * mw * .242, 455, zf + 250, white, 55);
+  }
+  else if (t === 'tuao') { // tủ áo hai tầng, cánh kín tới trần
+    const n = Math.max(2, Math.round((w - 40) / 460)), q = (w - 40) / n, sp = Math.min(2150, h - 300), f = d / 2; b(w, h, d - 18, 0, 0, -9, shade(c, -.15)); for (const e of [-1, 1]) b(20, h, d, e * (w / 2 - 10), 0, 0, c); b(w - 40, 70, 10, 0, 0, f - 14, dark);
+    for (let i = 0; i < n; i++) for (const [y0, y1] of [[74, sp], [sp, h]]) { b(q - 6, y1 - y0 - 8, 18, -w / 2 + 20 + q * (i + .5), y0 + 4, f - 9, fc); b(12, 180, 12, -w / 2 + 20 + q * (i + .5) + (i % 2 ? -1 : 1) * (q / 2 - 36), y0 === sp ? y0 + 60 : 1000, f + 6, steel()); }
+  }
+  else if (t === 'tvtreo') { b(w, h, 20, 0, 0, -d / 2 + 10, shade(c, -.12)); for (const e of [-1, 1]) for (let i = 0; i < 5; i++) b(22, h, 22, e * (w / 2 - 12 - i * 40), 0, -d / 2 + 26, c); b(1115, 645, 40, 0, 930, d / 2 - 22, '#15151a'); b(1090, 620, 4, 0, 943, d / 2, '#22242c'); }
   else if (t === 'dlanh') { b(w, h - 60, d, 0, 60, 0, c, 30); b(w - 40, 70, d - 60, 0, 0, -20, shade(c, -.06), 16); b(w - 90, 12, 90, 0, 40, d / 2 - 50, '#c3c9ce'); b(w - 60, 26, 8, 0, 60, d / 2 - 2, shade(c, -.12)); b(46, 16, 4, w / 2 - 80, 150, d / 2 + 1, '#4fb0a5'); }
   else if (t === 'vachtv') { // vách phẳng tới trần, nan ở hai mép; kệ treo cách sàn 15 cm, đầu +x bo tròn
     const H = Math.min(h, cut), zb = -d / 2, R = d, L = w - R, x0 = -w / 2, xq = w / 2 - R, E = Math.min(330, w * .18), dk = shade(c, -.14);

@@ -35,7 +35,7 @@ button:hover{color:var(--act)}button[aria-pressed=true]{background:var(--act);co
 </style>
 </head>
 <body>
-<header><h1>Iris Garden 3D</h1></header>
+<header><h1>Iris Garden 3D</h1><div id="alt" role="group" aria-label="Phương án phòng ngủ 2"><span>Phòng ngủ 2</span><button data-b="phan" aria-pressed="true">Phương án 1</button><button data-b="phan2" aria-pressed="false">Phương án 2</button></div></header>
 <main id="stage" aria-label="Mô hình 3D căn hộ">
   <div id="load">Đang dựng mô hình 3D…</div>
   <div class="bar" id="views"><button data-v="3d" aria-pressed="true">3D</button><button data-v="2d" aria-pressed="false">Mặt bằng</button><button data-v="walk" aria-pressed="false">Đi trong nhà</button><button id="tbtn" aria-pressed="false">Tham quan</button></div>
