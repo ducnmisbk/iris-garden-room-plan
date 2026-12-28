@@ -17,12 +17,18 @@ button:hover{color:var(--act)}button[aria-pressed=true]{background:var(--act);co
 .bar{display:flex;gap:4px}#stage{position:relative;background:var(--stage);overflow:hidden;touch-action:none}
 #stage canvas{display:block;position:absolute;inset:0}#stage .bar{position:absolute;left:12px;padding:4px;background:var(--bg);border-radius:12px;z-index:3}
 #views{top:12px}#cuts{bottom:12px}
-#pals{top:72px;flex-direction:column}#pals button{display:flex;align-items:center;gap:3px;text-align:left}#pals i{width:16px;height:16px;border-radius:50%;border:1px solid #0003}#pals span{margin-left:5px}
+#pals{top:132px;flex-direction:column}#pals button{display:flex;align-items:center;gap:3px;text-align:left}#pals i{width:16px;height:16px;border-radius:50%;border:1px solid #0003}#pals span{margin-left:5px}
 #labels>*{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;z-index:1}
 .rl{font-weight:600;font-size:13px;line-height:1.25;text-align:center;color:#201a3d;background:#ffffffd9;border-radius:7px;padding:3px 8px}
 .nl{display:flex;align-items:center;gap:5px;margin-left:7px;font-weight:600;font-size:13px;color:#201a3d}.nl span{background:#ffd98a;border-radius:6px;padding:2px 7px}.nl.mo span{background:#9fe1cb}.nl i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;background:#f2a51f}.nl.mo i{background:#1d9e75}
 #note{position:absolute;right:12px;bottom:12px;width:min(330px,calc(100% - 24px));background:var(--bg);border-radius:12px;padding:10px 14px;font-size:14px;z-index:2}
 #note summary{font-weight:600;cursor:pointer}#note ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}#note li{display:flex;gap:8px;line-height:1.4}#note li i{flex:none;width:12px;height:12px;border-radius:3px;margin-top:4px;background:#8f8aa8}#note .xay i{background:#f2a51f}#note .mo i{background:#1d9e75}#note .pha i{background:#d85a30}
+#lite{left:12px;top:72px}#lamps{position:absolute;left:12px;top:132px;max-height:calc(100% - 208px);width:min(290px,calc(100% - 24px));overflow:auto;background:var(--bg);border-radius:12px;padding:12px 14px;z-index:5;font-size:14px}
+#lamps h3{font-size:14px;font-weight:600;margin:12px 0 6px}#lamps h3:first-child{margin-top:0}#lamps button{border:1px solid var(--line);min-height:36px;padding:4px 10px;font-size:14px}
+#lamps .sc{display:flex;flex-wrap:wrap;gap:6px}#lamps .gr{display:grid;gap:4px}#lamps .gr button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+#lamps .gr i{flex:none;width:34px;height:20px;border-radius:10px;background:var(--line);position:relative}#lamps .gr i::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}#lamps [aria-checked=true] i{background:#f2a51f}#lamps [aria-checked=true] i::after{left:17px}
+#lamps .lg{list-style:none;margin:0;padding:0;display:grid;gap:5px}#lamps .lg li{display:flex;gap:8px;align-items:center}#lamps .lg i{width:14px;height:14px;border-radius:4px}#lamps .lg b{margin-left:auto}
+#tip{position:absolute;z-index:6;pointer-events:none;background:#201a3df2;color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;line-height:1.4;max-width:290px;display:grid}.sz{background:#ffcb3d!important;color:#201a3d!important}
 #pad{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,48px);gap:4px;z-index:3}#pad button{min-height:48px;padding:0;font-size:18px;touch-action:none}
 #hint{position:absolute;right:12px;top:12px;max-width:min(300px,45%);background:#201a3de0;color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;z-index:2}
 #load{position:absolute;inset:0;display:grid;place-content:center;color:#fff;font-weight:600;text-align:center;padding:24px}
@@ -35,6 +41,8 @@ button:hover{color:var(--act)}button[aria-pressed=true]{background:var(--act);co
   <div id="load">Đang dựng mô hình 3D…</div>
   <div class="bar" id="views"><button data-v="3d" aria-pressed="true">3D</button><button data-v="2d" aria-pressed="false">Mặt bằng</button><button data-v="walk" aria-pressed="false">Đi trong nhà</button></div>
   <div class="bar" id="pals" role="group" aria-label="Phối màu nội thất"></div>
+  <div class="bar" id="lite"><button id="day" aria-pressed="true">Ban ngày</button><button id="night" aria-pressed="false">Buổi tối</button><button id="lbtn" aria-expanded="false" aria-controls="lamps">Đèn</button><button id="eplan" aria-pressed="false">Sơ đồ điện</button></div>
+  <div id="lamps" hidden></div><div id="tip" hidden></div>
   <div class="bar" id="cuts"><button data-c="1200" aria-pressed="true">Cắt tường</button><button data-c="9999" aria-pressed="false">Tường đủ cao</button><button id="home">Về góc đầu</button></div>
   <div id="hint">Kéo để xoay, cuộn hoặc chụm hai ngón để phóng.</div>
   <div id="pad" hidden><span></span><button data-k="KeyW" aria-label="Tiến">↑</button><span></span><button data-k="KeyA" aria-label="Sang trái">←</button><button data-k="KeyS" aria-label="Lùi">↓</button><button data-k="KeyD" aria-label="Sang phải">→</button></div>
