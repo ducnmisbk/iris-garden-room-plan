@@ -17,12 +17,13 @@ button:hover{color:var(--act)}button[aria-pressed=true]{background:var(--act);co
 .bar{display:flex;gap:4px}#stage{position:relative;background:var(--stage);overflow:hidden;touch-action:none}
 #stage canvas{display:block;position:absolute;inset:0}#stage .bar{position:absolute;left:12px;padding:4px;background:var(--bg);border-radius:12px;z-index:3}
 #views{top:12px}#cuts{bottom:12px}
+#pals{top:72px;flex-direction:column}#pals button{display:flex;align-items:center;gap:3px;text-align:left}#pals i{width:16px;height:16px;border-radius:50%;border:1px solid #0003}#pals span{margin-left:5px}
 #labels>*{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;z-index:1}
 .rl{font-weight:600;font-size:13px;line-height:1.25;text-align:center;color:#201a3d;background:#ffffffd9;border-radius:7px;padding:3px 8px}
 #pad{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,48px);gap:4px;z-index:3}#pad button{min-height:48px;padding:0;font-size:18px;touch-action:none}
 #hint{position:absolute;right:12px;top:12px;max-width:min(300px,45%);background:#201a3de0;color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;z-index:2}
 #load{position:absolute;inset:0;display:grid;place-content:center;color:#fff;font-weight:600;text-align:center;padding:24px}
-@media(max-width:640px){#hint,.rl :last-child{display:none}.rl{font-size:12px;padding:1px 5px}h1{font-size:17px;width:100%}button{padding:6px 9px;font-size:13px}#plans{width:100%}#plans button{flex:1}}
+@media(max-width:640px){#hint,.rl :last-child,#pals span{display:none}.rl{font-size:12px;padding:1px 5px}h1{font-size:17px;width:100%}button{padding:6px 9px;font-size:13px}#plans{width:100%}#plans button{flex:1}}
 </style>
 </head>
 <body>
@@ -30,6 +31,7 @@ button:hover{color:var(--act)}button[aria-pressed=true]{background:var(--act);co
 <main id="stage" aria-label="Mô hình 3D căn hộ">
   <div id="load">Đang dựng mô hình 3D…</div>
   <div class="bar" id="views"><button data-v="3d" aria-pressed="true">3D</button><button data-v="2d" aria-pressed="false">Mặt bằng</button><button data-v="walk" aria-pressed="false">Đi trong nhà</button></div>
+  <div class="bar" id="pals" role="group" aria-label="Phối màu nội thất"></div>
   <div class="bar" id="cuts"><button data-c="1200" aria-pressed="true">Cắt tường</button><button data-c="9999" aria-pressed="false">Tường đủ cao</button><button id="home">Về góc đầu</button></div>
   <div id="hint">Kéo để xoay, cuộn hoặc chụm hai ngón để phóng.</div>
   <div id="pad" hidden><span></span><button data-k="KeyW" aria-label="Tiến">↑</button><span></span><button data-k="KeyA" aria-label="Sang trái">←</button><button data-k="KeyS" aria-label="Lùi">↓</button><button data-k="KeyD" aria-label="Sang phải">→</button></div>

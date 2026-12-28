@@ -3,6 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { W, D, WALLS, OPENINGS, ROOMS } from './data.js';
 import { PLANS } from './plans.js';
 import { buildItem, mat } from './build.js';
+import { PAL, PALS, setPal, tint } from './palettes.js';
 
 const $ = i => document.getElementById(i), all = s => [...document.querySelectorAll(s)];
 const area = p => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2e6;
@@ -15,7 +16,7 @@ let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: true }); } c
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.NoToneMapping; stage.prepend(renderer.domElement); $('load').remove();
 const cx = W / 2e3, cz = D / 2e3;
-scene.add(new THREE.HemisphereLight('#ffffff', '#b9aede', 1.9));
+scene.add(new THREE.HemisphereLight('#ffffff', '#d3c9bd', 2));
 const sun = new THREE.DirectionalLight('#fff3dc', 2.1); sun.position.set(cx - 7, 13, cz + 5); sun.target.position.set(cx, 0, cz); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 30 }); sun.shadow.normalBias = .02; sun.shadow.bias = -.0006; scene.add(sun, sun.target);
 const persp = new THREE.PerspectiveCamera(38, 1, .05, 100); persp.position.set(cx + 4.6, 14.2, cz + 10.4);
@@ -26,7 +27,7 @@ const pc = new OrbitControls(orth, renderer.domElement); pc.target.set(cx, 0, cz
 pc.minAzimuthAngle = pc.maxAzimuthAngle = 0; oc.update(); pc.update();
 let dirty = true; const touch = () => { dirty = true; }; oc.addEventListener('change', touch); pc.addEventListener('change', touch);
 const cam = () => view === '3d' ? persp : view === '2d' ? orth : walk;
-const theme = () => { scene.background = new THREE.Color(getComputedStyle(stage).backgroundColor); touch(); };
+const theme = () => { scene.background = new THREE.Color(view === 'walk' ? '#dfe9f1' : getComputedStyle(stage).backgroundColor); touch(); };
 new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', theme); theme();
 
 const home = new THREE.Group(), gShell = new THREE.Group(), gFloor = new THREE.Group(), gItems = new THREE.Group(), gHelp = new THREE.Group(); home.add(gShell, gFloor, gItems); scene.add(home, gHelp);
@@ -34,8 +35,8 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowM
 
 function tex(kind) {
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); let size = 1.2;
-  if (kind === 'go' || kind === 'godam') {
-    const base = kind === 'go' ? [214, 176, 130] : [128, 88, 62]; let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  if (kind.startsWith('go')) {
+    const base = { go: [214, 176, 130], godam: [128, 88, 62], goxam: [193, 179, 160] }[kind]; let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
     for (let i = 0; i < 8; i++) { const off = rnd() * 512; for (const o of [off - 512, off]) { const k = .9 + ((i * 5 + (o < 0 ? 0 : 3)) % 7) / 7 * .2; g.fillStyle = `rgb(${base.map(v => v * k | 0)})`; g.fillRect(i * 64, o, 64, 512); g.fillStyle = 'rgba(60,35,15,.35)'; g.fillRect(i * 64, o, 64, 2); } for (let n = 0; n < 9; n++) { g.fillStyle = `rgba(80,45,20,${.05 + rnd() * .08})`; g.fillRect(i * 64 + rnd() * 62, 0, 1.5, 512); } g.fillStyle = 'rgba(60,35,15,.35)'; g.fillRect(i * 64, 0, 1.5, 512); }
   } else { size = kind === 'gach' ? .6 : 1.2; g.fillStyle = kind === 'gach' ? '#dfe5ea' : '#b9b6bd'; g.fillRect(0, 0, 512, 512); g.fillStyle = kind === 'gach' ? '#d3dbe2' : '#b0adb5'; g.fillRect(0, 0, 256, 256); g.fillRect(256, 256, 256, 256); g.strokeStyle = kind === 'gach' ? '#f7f9fa' : '#98959e'; g.lineWidth = 5; for (const p of [0, 256, 512]) { g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.moveTo(0, p); g.lineTo(512, p); g.stroke(); } }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / size, 1 / size); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
@@ -43,13 +44,13 @@ function tex(kind) {
 const fmat = {}; const floorMat = k => fmat[k] ??= new THREE.MeshStandardMaterial({ map: tex(k), roughness: .7, side: THREE.DoubleSide });
 const wm = mat('#f6f4ef', { roughness: .9 }), cap = mat('#4b3cab'), wallM = [wm, wm, cap, wm, wm, wm], cap2 = mat('#6a5fb0'), wallP = [wm, wm, cap2, wm, wm, wm];
 for (const m of [wm, cap, cap2]) m.shadowSide = THREE.DoubleSide;
-const frame = mat('#3a3550'), leafM = mat('#b88a5b'), gl = mat('#bfe3e6', { transparent: true, opacity: .32, roughness: .1, depthWrite: false });
+const frame = mat('#3a3550'), leafM = mat('#b88a5b', { roughness: .74 }), gl = mat('#bfe3e6', { transparent: true, opacity: .32, roughness: .1, depthWrite: false });
 function box(p, r, y0, y1, m, ud) { if (y1 - y0 < 5) return; const o = new THREE.Mesh(new THREE.BoxGeometry((r[2] - r[0]) / 1e3, (y1 - y0) / 1e3, (r[3] - r[1]) / 1e3), m); o.position.set((r[0] + r[2]) / 2e3, (y0 + y1) / 2e3, (r[1] + r[3]) / 2e3); o.castShadow = m !== gl; o.receiveShadow = true; if (ud) o.userData = ud; p.add(o); return o; }
 const wipe = g => { for (const c of [...g.children]) { c.traverse(o => o.geometry?.dispose()); g.remove(c); } };
 const cutH = () => view === 'walk' ? S.H : Math.min(cut, S.H), alive = g => !g || g.split('&').every(q => q[0] === '!' ? S.removed.includes(q.slice(1)) : !S.removed.includes(q));
 
 function drawShell() {
-  wipe(gShell); const h = cutH();
+  wipe(gShell); const h = cutH(); cap.color.set(view === 'walk' ? PAL.wall : '#4b3cab'); cap2.color.set(view === 'walk' ? PAL.wall : '#6a5fb0');
   box(gShell, [0, 0, W, D], -200, -2, mat('#cdb796'));
   for (const w of WALLS) if (alive(w[4])) box(gShell, w, 0, h, w[4] ? wallP : wallM, { g: w[4] || '-' });
   for (const o of OPENINGS) {
@@ -83,15 +84,20 @@ const lab = ROOMS.map(r => { const e = document.createElement('div'), n = docume
 
 // ---------- Chọn mặt bằng và góc nhìn ----------
 const press = (sel, k, v) => all(sel).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === v));
-function drawAll() { drawShell(); drawFloors(); drawItems(); }
+let pal = 'kem';
+function drawAll() {
+  const on = S.id === 'a2'; setPal(on && pal); wm.color.set(PAL.wall); leafM.color.set(PAL.wood); $('pals').hidden = !on; press('[data-m]', 'm', pal);
+  if (on) { S.items.forEach(i => tint(i, pal)); for (const r in S.floors) if (S.floors[r].startsWith('go')) S.floors[r] = PALS[pal].floor; }
+  drawShell(); drawFloors(); drawItems(); }
 function setPlan(id) { S = PLANS.find(p => p.id === id); press('[data-p]', 'p', id); if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id); drawAll(); }
 const keys = new Set(); let yaw = Math.PI, pitch = -.12;
 const HINT = { '3d': 'Kéo để xoay, cuộn hoặc chụm hai ngón để phóng.', '2d': 'Kéo để dời, cuộn hoặc chụm hai ngón để phóng.', walk: 'Kéo để nhìn quanh. Dùng phím W A S D hoặc các nút mũi tên để đi.' };
 function setView(v) {
   view = v; press('[data-v]', 'v', v); $('cuts').hidden = $('labels').hidden = v === 'walk'; $('pad').hidden = v !== 'walk'; oc.enabled = v === '3d'; pc.enabled = v === '2d'; keys.clear(); $('hint').textContent = HINT[v];
-  if (v === 'walk') { walk.position.set(2.75, 1.55, 1.6); yaw = Math.PI + .12; pitch = -.12; } drawShell(); drawItems(); size();
+  if (v === 'walk') { walk.position.set(2.75, 1.55, 1.6); yaw = Math.PI + .12; pitch = -.12; } theme(); drawShell(); drawItems(); size();
 }
 all('[data-p]').forEach(b => b.onclick = () => setPlan(b.dataset.p)); all('[data-v]').forEach(b => b.onclick = () => setView(b.dataset.v));
+for (const [k, p] of Object.entries(PALS)) { const b = document.createElement('button'); b.dataset.m = k; b.title = p.name; for (const c of ['wood', 'low', 'sofa', 'bed']) { const e = document.createElement('i'); e.style.background = p[c]; b.append(e); } const t = document.createElement('span'); t.textContent = p.name; b.append(t); b.onclick = () => { pal = k; drawAll(); }; $('pals').append(b); }
 all('[data-c]').forEach(b => b.onclick = () => { cut = +b.dataset.c; press('[data-c]', 'c', b.dataset.c); drawShell(); drawItems(); });
 $('home').onclick = () => { persp.position.set(cx + 4.6, 14.2, cz + 10.4); oc.target.set(cx + .1, 0, cz + .5); oc.update(); orth.zoom = 1; orth.position.set(cx, 30, cz); pc.target.set(cx, 0, cz); orth.updateProjectionMatrix(); pc.update(); touch(); };
 let sw = 1, sh = 1; function size() { sw = stage.clientWidth || 1; sh = stage.clientHeight || 1; renderer.setSize(sw, sh); const a = sw / sh; persp.aspect = walk.aspect = a; persp.fov = a < 1.05 ? Math.min(64, 38 * 1.05 / a) : 38; const k = Math.max((D / 1e3 + 1.6) / 2, (W / 1e3 + 1) / 2 / a); Object.assign(orth, { left: -k * a, right: k * a, top: k, bottom: -k }); for (const c of [persp, walk, orth]) c.updateProjectionMatrix(); touch(); }
